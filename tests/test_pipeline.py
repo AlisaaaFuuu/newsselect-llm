@@ -2,9 +2,10 @@
 
 import unittest
 
+import numpy as np
 import pandas as pd
 
-from newsalpha.pipeline import build_market_features
+from newsalpha.pipeline import build_market_features, evaluate_market_baseline
 
 
 class PipelineTests(unittest.TestCase):
@@ -29,6 +30,29 @@ class PipelineTests(unittest.TestCase):
         self.assertLess(training["date"].max(), pd.Timestamp("2022-12-30").date())
         self.assertLess(validation["date"].max(), pd.Timestamp("2023-01-10").date())
         self.assertFalse(result[["Return_1d", "Return_5d", "Volume_Ratio", "Volatility_5d"]].isna().any().any())
+
+    def test_market_baseline_reports_raw_and_excess_targets(self) -> None:
+        dates = pd.bdate_range("2022-10-03", "2023-02-28")
+        generator = np.random.default_rng(0)
+        frames = []
+        for ticker in ["AAA", "BBB", "CCC"]:
+            close = 100 * np.cumprod(1 + generator.normal(0, 0.01, len(dates)))
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "date": dates.date,
+                        "ticker": ticker,
+                        "Adj Close": close,
+                        "Volume": generator.integers(1000, 2000, len(dates)),
+                        "Future_Return": np.append(close[1:] / close[:-1] - 1, np.nan),
+                    }
+                )
+            )
+        table = evaluate_market_baseline(pd.concat(frames, ignore_index=True))
+        self.assertEqual(set(table["target"]), {"target_return", "excess_return"})
+        self.assertEqual(set(table["model"]), {"price_volume_ridge", "zero"})
+        self.assertTrue((table["n_tickers"] == 3).all())
+        self.assertEqual(table["n_observations"].nunique(), 1)
 
 
 if __name__ == "__main__":

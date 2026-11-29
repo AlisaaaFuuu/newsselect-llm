@@ -51,6 +51,16 @@ The offline demo makes **no API calls**. Mock token counts are rough input/outpu
 
 Validation results in this single-ticker demo are diagnostic and are not directly comparable to the reported 14-company notebook Baseline. The held-out Test period is not used by the demo.
 
+## Baseline evaluation
+
+Score the price-volume Ridge against a zero prediction on the Validation period:
+
+```powershell
+python -m newsalpha.cli evaluate-baseline --prices data/stock_prices.zip --output outputs/baseline_evaluation.csv
+```
+
+By default every ticker in the archive is used, restricted to dates on which all of them have a usable target. Results are reported for the raw next-day return and for the excess return (each date's cross-sectional mean removed). The excess target is the primary one: when Train and Validation have different market directions, the raw target lets a model's intercept look like skill. The primary metric is mean daily Rank IC. Each row also reports `noise_lower`/`noise_upper`, the 95% range that random predictions reach on the same dates and number of stocks; a Rank IC inside that range is not evidence of predictive skill. Any news model should be compared on the same rows and must beat both the zero prediction and the price-volume Ridge.
+
 ## News CSV format
 
 Required columns:

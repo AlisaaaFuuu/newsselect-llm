@@ -8,7 +8,8 @@ import sys
 
 import pandas as pd
 
-from newsalpha.ingestion import load_news
+from newsalpha.ingestion import load_news, load_stock_prices_archive
+from newsalpha.pipeline import evaluate_market_baseline
 from newsalpha.selection import METHODS, select_news
 
 
@@ -27,12 +28,31 @@ def _parser() -> argparse.ArgumentParser:
     select.add_argument("--budget", required=True, type=int)
     select.add_argument("--method", choices=METHODS, required=True)
     select.add_argument("--output", required=True, type=Path)
+
+    evaluate = commands.add_parser(
+        "evaluate-baseline", help="score the price-volume baseline on raw and excess Validation returns"
+    )
+    evaluate.add_argument("--prices", required=True, type=Path, help="stock_prices.zip archive")
+    evaluate.add_argument("--tickers", nargs="+", help="defaults to every ticker in the archive")
+    evaluate.add_argument("--start-date", help="first usable date, e.g. 2022-10-05")
+    evaluate.add_argument("--alpha", type=float, default=1.0)
+    evaluate.add_argument("--output", type=Path)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.command == "evaluate-baseline":
+            prices = load_stock_prices_archive(args.prices)
+            table = evaluate_market_baseline(prices, args.tickers, args.alpha, args.start_date)
+            with pd.option_context("display.width", 200, "display.max_columns", None):
+                print(table.round(4).to_string(index=False))
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                table.to_csv(args.output, index=False)
+            return 0
+
         news = load_news(args.input)
         if args.command == "validate-news":
             print(f"Valid news dataset: {len(news)} articles")

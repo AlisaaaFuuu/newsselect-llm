@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, time
 from pathlib import Path
+from typing import Sequence
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -18,7 +19,7 @@ from newsalpha.events import (
     MockEventExtractor,
     validate_extraction,
 )
-from newsalpha.evaluation import regression_metrics
+from newsalpha.evaluation import compare_predictions, excess_returns, regression_metrics
 from newsalpha.features import aggregate_event_features, build_model_frame
 from newsalpha.ingestion import (
     article_token_count,
@@ -321,3 +322,45 @@ def run_ticker_demo(
         actual_return=float(current["target_return"].iloc[0]),
         mock_usage=usage,
     )
+
+
+def evaluate_market_baseline(
+    prices: pd.DataFrame,
+    tickers: Sequence[str] | None = None,
+    alpha: float = 1.0,
+    start_date: str | None = None,
+) -> pd.DataFrame:
+    """Score the price-volume Ridge against a zero prediction on raw and excess Validation returns.
+
+    Rows are restricted to dates on which every requested ticker has a usable target, so the
+    daily cross-section is the same size on every date.
+    """
+    frame = prices if tickers is None else prices.loc[prices["ticker"].isin([t.upper() for t in tickers])]
+    market = build_market_features(frame)
+    if start_date is not None:
+        market = market.loc[market["date"] >= pd.Timestamp(start_date).date()]
+    n_tickers = market["ticker"].nunique()
+    if n_tickers < 2:
+        raise ValueError("At least two tickers are required for a cross-sectional evaluation")
+    complete = market.groupby("date")["ticker"].transform("nunique").eq(n_tickers)
+    market = market.loc[complete].copy()
+    market["excess_return"] = excess_returns(market)
+    train = market.loc[market["date"] < TRAIN_END]
+    validation = market.loc[
+        (market["date"] >= TRAIN_END) & (market["date"] < VALIDATION_END)
+    ].copy()
+    if train.empty or validation.empty:
+        raise ValueError("The price panel has insufficient train or validation rows")
+
+    tables = []
+    for target in ("target_return", "excess_return"):
+        model = RidgeReturnModel(alpha=alpha).fit(train, PRICE_FEATURE_COLUMNS, target_column=target)
+        scored = validation[["date", "ticker", target]].copy()
+        scored["price_volume_ridge"] = model.predict(validation).to_numpy()
+        scored["zero"] = 0.0
+        table = compare_predictions(scored, ["price_volume_ridge", "zero"], target_column=target)
+        table.insert(0, "target", target)
+        table.insert(1, "n_tickers", n_tickers)
+        table.insert(2, "train_rows", len(train))
+        tables.append(table)
+    return pd.concat(tables, ignore_index=True)
