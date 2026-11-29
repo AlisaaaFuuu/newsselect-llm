@@ -90,7 +90,7 @@ def main() -> None:
         step=250,
     )
     st.sidebar.caption(
-        "新闻按美东时间 16:00 截止，避免使用收盘后信息。"
+        "新闻只有日期没有具体时间，所以日期为 D 的新闻从 D+1 起才可用，避免使用收盘后信息。"
     )
 
     run_clicked = st.button("运行端到端 Demo", type="primary")

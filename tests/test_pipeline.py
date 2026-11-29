@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from newsalpha.pipeline import build_market_features, evaluate_market_baseline
+from newsalpha.pipeline import _assign_prediction_dates, build_market_features, evaluate_market_baseline
 
 
 class PipelineTests(unittest.TestCase):
@@ -53,6 +53,25 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(set(table["model"]), {"price_volume_ridge", "zero"})
         self.assertTrue((table["n_tickers"] == 3).all())
         self.assertEqual(table["n_observations"].nunique(), 1)
+
+    def test_news_dated_d_feeds_the_first_trading_day_after_d(self) -> None:
+        market_dates = pd.Series(pd.bdate_range("2023-01-02", "2023-01-13").date)
+        news = pd.DataFrame(
+            {
+                "article_id": ["tue", "fri", "sat", "timed"],
+                "published_at": [
+                    "2023-01-03T00:00:00Z",  # Tuesday
+                    "2023-01-06T00:00:00Z",  # Friday
+                    "2023-01-07T00:00:00Z",  # Saturday
+                    "2023-01-09T15:00:00Z",  # Monday, during the session
+                ],
+            }
+        )
+        mapped = _assign_prediction_dates(news, market_dates).set_index("article_id")["date"]
+        self.assertEqual(str(mapped["tue"]), "2023-01-04")
+        self.assertEqual(str(mapped["fri"]), "2023-01-09")
+        self.assertEqual(str(mapped["sat"]), "2023-01-09")
+        self.assertEqual(str(mapped["timed"]), "2023-01-10")
 
 
 if __name__ == "__main__":

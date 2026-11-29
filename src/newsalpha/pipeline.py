@@ -5,10 +5,9 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import datetime
 from pathlib import Path
 from typing import Sequence
-from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -43,8 +42,6 @@ EVENT_FEATURE_COLUMNS = (
 )
 TRAIN_END = datetime(2023, 1, 1).date()
 VALIDATION_END = datetime(2023, 7, 1).date()
-MARKET_CUTOFF_TIME = time(16, 0)
-EASTERN = ZoneInfo("America/New_York")
 
 COMPANY_NAMES = {
     "AAPL": "Apple",
@@ -127,21 +124,19 @@ def build_market_features(prices: pd.DataFrame) -> pd.DataFrame:
 
 
 def _assign_prediction_dates(news: pd.DataFrame, market_dates: pd.Series) -> pd.DataFrame:
-    """Map each article to the first market close that occurs after publication."""
+    """Map an article dated D to the first trading day on or after D+1.
+
+    Train and Validation timestamps carry only a date (UTC midnight), so the article could
+    have appeared after the close on D. Matching notebook 01's conservative policy, it becomes
+    available at midnight New York time on D+1 and feeds the next close after that.
+    """
     dates = pd.Index(sorted(market_dates.unique()))
     if dates.empty:
         raise ValueError("No market dates are available for the selected ticker")
-    cutoff_timestamps = pd.DatetimeIndex(
-        [
-            pd.Timestamp(datetime.combine(day, MARKET_CUTOFF_TIME, tzinfo=EASTERN)).tz_convert(
-                "UTC"
-            )
-            for day in dates
-        ]
-    )
     published = pd.to_datetime(news["published_at"], utc=True, errors="coerce")
-    positions = np.searchsorted(cutoff_timestamps.asi8, published.array.asi8, side="left")
-    valid = positions < len(dates)
+    available = (published.dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)).dt.date
+    positions = np.searchsorted(dates.to_numpy(), available.to_numpy(), side="left")
+    valid = published.notna().to_numpy() & (positions < len(dates))
     mapped = news.loc[valid].copy()
     mapped["date"] = dates.to_numpy()[positions[valid]]
     return mapped.reset_index(drop=True)
