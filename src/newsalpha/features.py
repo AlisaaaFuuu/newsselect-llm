@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Sequence
+
 import pandas as pd
 
 
@@ -72,3 +74,51 @@ def build_model_frame(
     ]
     merged[event_numeric] = merged[event_numeric].fillna(0)
     return merged.sort_values(["date", "ticker"]).reset_index(drop=True)
+
+
+def carry_forward_news_features(
+    daily: pd.DataFrame,
+    feature_columns: Sequence[str],
+    count_column: str = "news_count",
+    decay: float = 0.5,
+    max_days: int = 5,
+    coverage_days: int = 20,
+) -> pd.DataFrame:
+    """Carry each ticker's latest news features into following no-news days with decay.
+
+    ``daily`` must hold one row per ticker per trading date, including days without news.
+    A value seen k trading days ago is multiplied by ``decay ** k`` and dropped after
+    ``max_days``. Only earlier rows are used, so no future news can leak backwards.
+
+    ``news_covered`` marks rows with at least one article in the trailing ``coverage_days``
+    trading days. Longer silences are far more likely to be gaps in the news archive than
+    genuinely quiet periods, so callers should exclude uncovered rows rather than treat
+    them as "no news".
+    """
+    required = {"ticker", "date", count_column, *feature_columns}
+    missing = required.difference(daily.columns)
+    if missing:
+        raise ValueError(f"Daily news frame is missing columns: {', '.join(sorted(missing))}")
+    if not 0 <= decay <= 1:
+        raise ValueError("decay must be between 0 and 1")
+    if max_days < 0 or coverage_days < 1:
+        raise ValueError("max_days must be non-negative and coverage_days positive")
+    if daily.duplicated(["ticker", "date"]).any():
+        raise ValueError("daily must have at most one row per ticker/date")
+
+    frame = daily.sort_values(["ticker", "date"]).reset_index(drop=True)
+    tickers = frame["ticker"]
+    position = frame.groupby("ticker").cumcount()
+    has_news = frame[count_column].gt(0)
+    last_news = position.where(has_news).groupby(tickers).ffill()
+    days_since = position - last_news
+    weight = (decay ** days_since).where(days_since <= max_days, 0.0).fillna(0.0)
+    for column in feature_columns:
+        latest = frame[column].where(has_news).groupby(tickers).ffill()
+        frame[column] = (latest * weight).fillna(0.0)
+    frame["days_since_news"] = days_since.fillna(max_days + 1).clip(upper=max_days + 1).astype(int)
+    recent = has_news.astype(int).groupby(tickers).transform(
+        lambda values: values.rolling(coverage_days, min_periods=1).sum()
+    )
+    frame["news_covered"] = recent.gt(0)
+    return frame
