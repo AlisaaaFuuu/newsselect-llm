@@ -1,3 +1,10 @@
+> **Note:** This folder is the early pilot (3 stocks, Colab notebooks) from
+> https://github.com/TianqiMin8/Budget-Aware-News-Selection-Strategy, imported with its history.
+> The raw data archive is not included, and notebook paths point to the authors' Google Drive.
+> The final code is in the repository root.
+
+
+
 # NewsAlpha research scaffold
 
 This repository is a runnable starting point for comparing financial-news selection strategies under a fixed token budget. It includes a small OpenAI event-extraction adapter and an offline demo, but makes no claim that the proposed method is already validated.
