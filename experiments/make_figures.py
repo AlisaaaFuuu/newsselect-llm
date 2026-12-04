@@ -80,7 +80,7 @@ def fig_model_free():
              ("capture_binding", "Information captured: corr with abnormal\nreturn over the news window (binding)"),
              ("signal_ic", "Prediction without training: daily Rank IC\nwith next open-to-close return")]
     for ax, (c, t) in zip(axs, specs):
-        lines(ax, d[d.method != "full"], c, MAIN + ["random"], label_last=False)
+        lines(ax, d[d.method != "full"], c, MAIN, label_last=False)
         if c == "signal_ic":
             ax.axhline(full.signal_ic, color=COL["full"], ls="--", lw=1)
             ax.axhline(0, color="#9c9c9c", lw=0.8)

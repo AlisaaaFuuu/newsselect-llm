@@ -41,24 +41,26 @@ def table_model_free():
              r" & \multicolumn{3}{c}{Budget 256} & \multicolumn{3}{c}{Budget 512}\\",
              r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
              r"Method & Fidelity & Capture & Signal IC & Fidelity & Capture & Signal IC\\", r"\midrule"]
-    for m in ORDER:
+    for m in [k for k in ORDER if k != "random"]:
         cells = []
         for b in (256, 512):
             r = d[(d.method == m) & (d.budget == b)].iloc[0]
             cells += [f(r.fidelity_binding, 3, False), f(r.capture_binding), f(r.signal_ic)]
         lines.append(f"{NAMES[m]} & " + " & ".join(cells) + r"\\")
     rs = pd.read_csv(RES / "random_seeds_summary.csv")
-    rs = rs[rs.period == "test"].groupby(["metric", "budget"])[["random_lo", "random_hi"]].first()
+    rs = rs[rs.period == "test"].groupby(["metric", "budget"])[["random_mean", "random_lo", "random_hi"]].first()
     cells = []
     for b in (256, 512):
-        cells += [f"[{rs.loc[('fidelity', b)].random_lo:.3f}, {rs.loc[('fidelity', b)].random_hi:.3f}]",
-                  f"[{rs.loc[('capture', b)].random_lo:+.3f}, {rs.loc[('capture', b)].random_hi:+.3f}]", "--"]
-    lines += [r"\midrule", r"Random, 20 seeds (95\% range) & " + " & ".join(cells) + r"\\",
+        fi, ca = rs.loc[("fidelity", b)], rs.loc[("capture", b)]
+        cells += [f"{fi.random_mean:.3f} [{fi.random_lo:.3f}, {fi.random_hi:.3f}]",
+                  f"{ca.random_mean:+.3f} [{ca.random_lo:+.3f}, {ca.random_hi:+.3f}]", "--"]
+    lines += [r"\midrule", r"Random, 20 seeds: mean [95\% range] & " + " & ".join(cells) + r"\\",
               f"{NAMES['full']} & 1 & -- & {f(full.signal_ic)} & 1 & -- & {f(full.signal_ic)}" + r"\\",
               r"\bottomrule", r"\end{tabular}"]
     n = d[(d.method == "ncs") & d.budget.isin([256, 512])].set_index("budget").n_binding
     note = (f"Binding stock-days: {int(n[256])} (256), {int(n[512])} (512). All-news daily capture IC "
-            f"{full.capture_ic:+.3f} ($t={full.capture_ic_t:.1f}$); all-news signal IC $t={full.signal_ic_t:.1f}$.")
+            f"{full.capture_ic:+.3f} ($t={full.capture_ic_t:.1f}$); all-news signal IC $t={full.signal_ic_t:.1f}$. "
+            "Random draws an independent order for each stock-day; 20 seeds.")
     return "\n".join(lines), note
 
 
@@ -108,7 +110,7 @@ def table_events():
              r" & \multicolumn{2}{c}{Budget 256} & \multicolumn{2}{c}{Budget 512}\\",
              r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
              r"Method & Capture & Fidelity & Capture & Fidelity\\", r"\midrule"]
-    for m in ORDER:
+    for m in [k for k in ORDER if k != "random"]:
         cells = []
         for b in (256, 512):
             r = e[(e.method == m) & (e.budget == b)].iloc[0]
@@ -128,7 +130,7 @@ def table_predictive():
     mo = t[t.method == "market_only"].iloc[0]
     lines = [r"\begin{tabular}{lrrrr}", r"\toprule", r"Method & 128 & 256 & 512 & 1024\\", r"\midrule",
              rf"Market only & \multicolumn{{4}}{{c}}{{{f(mo.mean_ic)} [{f(mo.ci_lo)}, {f(mo.ci_hi)}]}}\\"]
-    for m in ORDER:
+    for m in [k for k in ORDER if k != "random"]:
         cells = []
         for b in (128, 256, 512, 1024):
             q = t[(t.method == m) & (t.budget == b) & (t.features == "mkt+llm")]
