@@ -1,0 +1,13 @@
+# Tested with Python 3.13 on Linux x86-64 (CPU only) and the versions below.
+numpy>=2.0,<3          # tested 2.5.3
+pandas>=2.2            # tested 3.0.5
+scipy>=1.12            # tested 1.18.1
+scikit-learn>=1.4      # tested 1.9.1
+pyarrow>=15            # tested 26.0.1
+PyYAML>=6              # tested 6.0.3
+tokenizers>=0.15       # tested 0.23.3  (MiniLM tokenizer, no PyTorch needed)
+safetensors>=0.4       # tested 0.8.0   (MiniLM weights, numpy backend)
+llama-cpp-python>=0.3  # tested 0.3.38  (Qwen3-0.6B GGUF; compiles on install)
+streamlit>=1.30        # tested 1.67.0  (demo UI)
+matplotlib>=3.8        # tested 3.11.2  (figures)
+pytest>=8              # tested 9.1.1

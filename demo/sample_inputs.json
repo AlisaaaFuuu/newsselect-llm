@@ -1,0 +1,7 @@
+[
+  {"ticker": "META", "date": "2023-02-02", "budget": 256, "why": "Q4-2022 earnings + $40B buyback; 15 candidates (1,017 tokens), stock +21% vs market over the news window"},
+  {"ticker": "AMZN", "date": "2023-08-04", "budget": 256, "why": "Q2 earnings beat; 65 candidates (7,297 tokens) - heavy duplication, budget binds hard"},
+  {"ticker": "NVDA", "date": "2023-08-24", "budget": 512, "why": "Q2 FY24 earnings, 40 candidates; strong news reaction, then -6.1% open-to-close"},
+  {"ticker": "NFLX", "date": "2023-10-19", "budget": 256, "why": "Q3 subscriber beat + price increase; 15 candidates"},
+  {"ticker": "AAPL", "date": "2023-08-04", "budget": 256, "why": "Q3 FY23 earnings (revenue decline); many overlapping reports"}
+]

@@ -1,0 +1,16 @@
+{
+  "n_teacher": 7311,
+  "test_2023": {
+    "n": 14891,
+    "sentiment_pearson": 0.6709256536551252,
+    "type_top1": 0.6051977704653818
+  },
+  "alpha": 1.0,
+  "sentiment_pearson_cv": 0.7687669160519421,
+  "sentiment_spearman_cv": 0.7237272192162469,
+  "sentiment_sign_agreement_cv": 0.8968932913102207,
+  "event_type_top1_agreement_cv": 0.6161947749965805,
+  "majority_type_share": 0.25304335932157024,
+  "teacher_sentiment_mean": 0.34075846512948327,
+  "teacher_sentiment_std": 0.6817608074877687
+}

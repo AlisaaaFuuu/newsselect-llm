@@ -1,0 +1,33 @@
+# Reproducible experiment settings (read by experiments/evaluate.py)
+splits:            # session dates, New York time, inclusive
+  train: [2021-01-04, 2022-06-30]
+  val:   [2022-07-01, 2022-12-30]
+  test:  [2023-01-03, 2023-12-29]
+budgets: [128, 256, 512, 1024]          # tokens of (title + lead) units
+methods: [recency, relevance, mmr, random, novelty_only, ncs, ncs_v1,
+          ncs-no_cov, ncs-no_nov, ncs-no_hist, ncs-no_fresh, ncs-card, ncs+sal, ncs_tuned,
+          ncs-fact, ncs_tuned-fact]
+# ncs = final relevance-gated objective (v2); ncs_v1 = pre-specified additive objective
+baselines: [recency, relevance, mmr]   # proposal baselines for paired tests
+proposed: ncs
+proposed_variants: [ncs, ncs-fact, ncs_tuned, ncs_tuned-fact, ncs+sal]   # paired tests are reported for each
+feature_sets:
+  mkt:         [market]
+  mkt+llm:     [market, llm, meta]      # main: frozen-LLM events + market (proposal)
+  mkt+emb:     [market, emb, meta]      # pooled embeddings (no LLM)
+  mkt+llm+emb: [market, llm, emb, meta]
+  mkt+llm+upd: [market, llm, upd, meta]  # + story-type split (updates vs new stories), chosen vs mkt+llm on val
+main_feature_set: mkt+llm
+target: ret_oc                          # open-to-close return of the session
+ridge_alphas: [1, 10, 100, 1000, 10000] # chosen on validation by mean daily Rank IC
+min_names_per_day: 5
+bootstrap: {n_boot: 2000, block_days: 5, seed: 0}
+long_short: {k: 5, cost_bps_per_side: 5}
+selector_defaults: {w_cov: 1.0, w_nov: 0.6, w_rel: 0.3, tau_hours: 12, cost_exp: 1.0, gate: true}
+selector_grid: {w_cov: [0.5, 1, 2], w_nov: [0.3, 0.6, 1.2], tau_hours: [6, 12, 24]}
+llm:
+  model: Qwen3-0.6B-Q4_K_M.gguf (unsloth, sha256 ac2d9771...524a)
+  mode: next-token probability slots (event type, impact)
+  max_article_tokens: 160   # = UNIT_MAX_TOKENS: the LLM reads exactly what the budget pays for
+  teacher_sample: 2400                  # stratified by ticker x half-year
+embedding: all-MiniLM-L6-v2 (numpy implementation, mean pooling, L2-normalised)
