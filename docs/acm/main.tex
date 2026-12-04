@@ -4,6 +4,8 @@
 \usepackage{booktabs}
 \usepackage{adjustbox}
 \usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \setlist{nosep,leftmargin=*}
 \graphicspath{{figures/}}
 \settopmatter{printacmref=false}
@@ -46,23 +48,18 @@ pipeline can afford to read only a few hundred tokens per stock. We ask whether 
 tokens for \emph{novelty} and \emph{coverage}, instead of recency, relevance or MMR, preserves
 more price-relevant information and improves cross-sectional return rankings. We build a
 no-look-ahead pipeline on 38{,}862 (article, stock) candidates for 35 U.S.\ large caps
-(2021--2023), a budgeted submodular selector (NCS) with history-aware novelty, freshness, coverage
-and an approximation guarantee, and a frozen Qwen3-0.6B event scorer that reads answer-slot
-probabilities instead of generating text. With direct LLM labels on the held-out year, the news
-the LLM reads explains the contemporaneous abnormal move (Rank IC 0.067, $t=3.6$) but does not
-significantly predict the next open-to-close return. NCS reproduces the all-news signal better than
-every baseline (+0.03--0.04, Holm-significant). With \emph{semantic} novelty it captures less
-price-relevant information than relevance-based selection: semantically new stories correlate little
-with the move. Same-story \emph{updates} with new facts correlate more (0.157 vs.\ 0.058 for re-reports,
-$p=0.002$), but the difference weakens and is no longer significant after excluding articles that report the
-stock's own price move. Tuned on the validation half-year, NCS reaches relevance-level capture
-(0.104 vs.\ 0.100 at 256 tokens) but loses most of its fidelity gain: diversity and price relevance
-trade off. On earnings days NCS beats recency by 0.22 (Holm-significant, exploratory); differences to
-relevance and MMR are within selection luck, and no selector improves return ranking. On cost, quality saturates early: relevance-first selection at
-24--47\% of the tokens matches reading everything, while a budget caps a heavy-tailed cost. Used for
-pre-market company briefs, fact-level novelty keeps more new company facts than MMR at every budget,
-while measures that do not use facts show a tie (exploratory). We release
-the pipeline, evaluation suite and a live demo.
+(2021--2023), a budgeted submodular selector (NCS) with history-aware novelty, freshness and
+coverage, and a frozen Qwen3-0.6B scorer that reads answer-slot probabilities instead of
+generating text. On the held-out year, the news the LLM reads explains the contemporaneous
+abnormal move (Rank IC 0.067, $t=3.6$) but does not significantly predict the next
+open-to-close return, and no selector improves return ranking. NCS reproduces the all-news
+signal better than every proposal baseline (+0.03--0.04, Holm-significant), but with
+\emph{semantic} novelty it captures less price-relevant information than relevance-based
+selection; tuned on validation, it matches relevance on capture but loses most of its fidelity
+gain: diversity and price relevance trade off. Quality saturates early: relevance-first
+selection at 24--47\% of the tokens matches reading everything, while a budget caps a
+heavy-tailed cost. Code, evaluation suite and an interactive demo are available at
+\url{https://github.com/AlisaaaFuuu/newsselect-llm}.
 \end{abstract}
 
 
@@ -96,28 +93,22 @@ frozen LLM's labels are informative and that headline timestamps are accurate; w
 \begin{itemize}
 \item \textbf{NCS}, a budgeted monotone submodular selector combining pool coverage, novelty with
 respect to the stock's previous seven days, freshness and an aboutness gate, solved by
-cost-scaled greedy with a $(1-e^{-1/2})$ guarantee (verified in unit tests).
+cost-scaled greedy with a $(1-e^{-1/2})$ guarantee (submodularity verified exhaustively in unit
+tests).
 \item \textbf{A cost-aware LLM pipeline}: answer-slot logit scoring (no parsing failures,
-2.5$\times$ faster than generating JSON, measured), per-article caching that makes LLM cost independent of
-the number of selectors and budgets, and an LLM-to-embedding student (Pearson 0.67 out-of-time)
-for full-history features.
+2.5$\times$ faster than generating JSON, measured), per-article caching that makes LLM cost
+independent of the number of selectors and budgets, and an LLM-to-embedding student (Pearson 0.67
+out-of-time) for full-history features.
 \item \textbf{A layered evaluation} that separates selection quality (fidelity, information
-capture) from noisy return prediction, with paired block-bootstrap tests, ablations and
-validation-only tuning.
-\item \textbf{Fact-level novelty for LLM context selection}: building on update detection in IR and
-event novelty in finance, a rule-based, pre-LLM fact signature that separates re-reports from
-same-story updates, and a selector-free test with a price-move sensitivity check: updates correlate
-more with the news-window move than new stories, but the difference is no longer significant once reports of the stock's own move are excluded.
-\item \textbf{A cost--quality analysis}: relevance-first selection at 24--47\% of the tokens is on par
-with reading everything, the budget caps a heavy-tailed cost (the busiest 10\% of stock-days hold
-41\% of tokens), and measured LLM costs for scoring and extraction.
-\item \textbf{An exploratory brief application}: the same selections feed a cited pre-market brief;
-fact-level novelty keeps more new company facts than MMR, ties it on price capture and semantic
-coverage, and an adapted AdaGReS degrades when only two or three articles fit.
-\item \textbf{Evidence} that diversity and price-relevance trade off: NCS with default weights wins on
-fidelity (robust to multiple-testing correction) but loses on capture; tuned on validation (NCS-val) it
-matches the best baselines on capture without a significant margin and gives up most of the fidelity gain.
-\item A reproducible repository with tests and a Streamlit/CLI demo.
+capture) from noisy return prediction, with paired block-bootstrap tests, Holm correction, a
+20-seed random baseline, ablations, validation-only tuning and sensitivity checks.
+\item \textbf{Empirical findings}: diversity and price relevance trade off (NCS wins on fidelity,
+Holm-significant, but not on capture); a rule-based fact signature separates re-reports from
+same-story updates, whose larger correlation with the move is not significant once reports of the
+stock's own move are excluded (exploratory); and relevance-first selection at 24--47\% of the
+tokens is on par with reading everything, while the budget caps a heavy-tailed cost.
+\item \textbf{A reproducible repository} with tests, a Streamlit/CLI demo and an exploratory
+cited pre-market brief application.
 \end{itemize}
 
 \paragraph{Target users.} Quantitative researchers and analysts who run LLMs over company news
@@ -178,8 +169,9 @@ stories. Our data suggest that new facts about an ongoing story matter more, con
 Didisheim et al.~\cite{didisheim2026inefficient}, who find that removing a firm's own lagged news weakens
 the return signal; but in our contemporaneous test much of this contrast comes from articles that report
 the price move itself, so we treat it as a hypothesis for future work rather than a finding. Practically:
-read on-topic first, avoid re-reports, do not divide value by token cost, and around 128--256 tokens per stock-day
-(24--47\% of the tokens) captured as much price-relevant information as reading everything, within noise.
+read on-topic first, avoid re-reports, do not divide value by token cost, and a budget of 128--256
+tokens per stock-day (24--47\% of the tokens in all news) captured as much price-relevant information
+as reading everything, within noise.
 
 \paragraph{Limitations.}
 \begin{itemize}
@@ -189,6 +181,11 @@ predictability; mid- and small-caps may behave differently.
 \item \textbf{Model size}: a 0.6B model on CPU. Lopez-Lira and Tang find a capacity threshold for
 return prediction~\cite{lopezlira2023chatgpt}; a larger LLM may change the predictive results
 (not the selection-quality results, which hold under both teacher and student labels).
+\item \textbf{LLM pre-training overlap}: Qwen3 was released in 2025, so its pre-training data likely
+include 2023 news and price moves. The frozen scorer may partly recall events rather than read them;
+this would tend to inflate capture and predictive results rather than hide them (fidelity involves no
+returns), and our predictive results are already null. A model with a knowledge cutoff before the
+test year would remove this concern.
 \item \textbf{Labels}: Ridge models use distilled labels (Pearson 0.67 with the LLM out-of-time);
 direct labels were affordable only for the held-out 18 months.
 \item \textbf{Statistical power}: with 250 test days, daily Rank IC CIs are about $\pm0.02$, so
@@ -215,21 +212,67 @@ training data to replace embedding relevance and cost scaling. (3) Re-run the di
 with a 7--8B model. (4) Extend to mid-caps and a second source; make the budget adaptive (spend
 more tokens on event days).
 
+\section{TA Feedback and How We Addressed It}
+\label{sec:ta}
+\begin{itemize}
+\item \textbf{Start with three companies, then scale up.} Our pilot ran the full pipeline on AAPL,
+NVDA and TSLA (\texttt{prototype/} in the repository). It showed that with three names a daily
+Rank IC can take only a few values: random predictions reach a 95\% range of $\pm0.25$, so no
+method could be distinguished from chance. We therefore expanded to 35 large caps
+(Section~\ref{sec:data}).
+\item \textbf{Find the relevant information among all news.} Ticker tags are validated against
+company aliases in the headline, lead or body (Section~\ref{sec:data}); relevance to the stock's
+entity profile is a baseline selector, and an aboutness gate keeps off-topic articles from earning
+credit for being novel (Section~\ref{sec:method}).
+\item \textbf{Prevent the LLM from seeing future news.} Each candidate pool contains only articles
+published between the previous and the current open; a unit test checks the 09:30\,ET boundary; we
+repeat the main comparisons without articles crawled after the open; splits are chronological; and
+the student is fitted on pre-test data only. Pre-training data of the LLM itself remain a
+limitation (Section~\ref{sec:disc}).
+\item \textbf{Report how many tokens are used and how the budget was chosen.} The budget counts
+exactly the tokens the LLM reads (Section~\ref{sec:method}); we report how often each budget binds
+(Section~\ref{sec:data}), the token distribution per stock-day, and a cost--quality frontier showing
+that 24--47\% of the tokens match reading everything (Section~\ref{sec:results}).
+\item \textbf{Look at how others approach the problem.} Related Work covers academic LLM return
+prediction, novelty and update detection in information retrieval, commercial news analytics
+(RavenPack event novelty), diversity-aware selection (MMR, one of our main baselines) and
+token-budgeted RAG selection (AdaGReS, a baseline in the brief application).
+\item \textbf{Create a dataset for testing.} The 2023 test year is held out from tuning (with the
+caveats in Section~\ref{sec:setup}), and the repository includes fixed demo inputs
+(\texttt{demo/sample\_inputs.json}) and unit tests on small synthetic pools.
+\item \textbf{Use collected, timestamped news rather than FNSPID.} We kept the original text, URLs,
+company identifiers, publication and collection times, and use the collection time to check that
+each article was available before the open (Section~\ref{sec:data}). For the 2021--2023 history we
+used a public, third-party extraction of Common Crawl captures and processed it ourselves; a live
+collector remains future work.
+\end{itemize}
+
 \section{Conclusion}
 Under a fixed token budget, choosing pre-open news for diversity makes the selected set a more
 faithful summary of all news but, with novelty measured as textual distance, not a better input for
 return prediction. Tuned on validation, the same selector matches relevance and MMR on information
 capture while reading less than half of the tokens, but gives up most of its fidelity gain; the
-margins are not significant, and part of what capture measures is articles describing the move itself. None of the selectors improved open-to-close return ranking
-for these 35 large caps with a 0.6B LLM. In terms of our hypotheses, H1 (fidelity) is supported,
-while H2 (capture) and H3 (return ranking) are not.
+margins are not significant, and part of what capture measures is articles describing the move
+itself. None of the selectors improved open-to-close return ranking for these 35 large caps with a
+0.6B LLM. In terms of our hypotheses, H1 (fidelity) is supported, while H2 (capture) and H3 (return
+ranking) are not.
 
-\paragraph{TA feedback and how we addressed it.}
-\emph{Use collected, timestamped news rather than FNSPID}: we kept every field the TA asked for
-(original text, URLs, identifiers, publication and collection times), but for the 2021--2023 history
-we used a public, third-party extraction of Common Crawl captures and processed it ourselves; we did
-not collect the articles ourselves (Section~\ref{sec:data}). A live collector is future work.
+\section*{Team Contributions}
+\textbf{W.F.} built the final pipeline and the demo: the local Qwen3 scorer (answer-slot scoring,
+per-article caching and LLM-to-embedding distillation), the NCS selector with its ablations and
+fact-level novelty, the evaluation suite (paired block bootstrap, Holm correction, 20-seed random
+baseline, sensitivity checks), the pre-market brief application, the Streamlit/CLI demo and its
+tests; she also wrote the first draft of the report. \textbf{T.M.} built the initial pipeline
+skeleton and the three-stock pilot (selection, LLM extraction and validation notebooks), identified
+that raw-return evaluation was confounded by the market's direction, and designed the excess-return
+evaluation with zero and random-prediction baselines. \textbf{L.Z.} collected and cleaned the news
+and price data and tested the local demo. All members contributed to the final report and the
+presentation.
 
+\paragraph{Use of AI tools.} We used AI assistants (Claude) for help with code
+review, debugging, version control and editing the report text. All experimental
+design, code, results and claims were checked by the authors, who take full
+responsibility for the content.
 
 \paragraph{Course.} COMS E6998-007 Introduction to LLM-based Generative AI Systems, Columbia
 University, Fall 2026.

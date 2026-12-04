@@ -65,11 +65,12 @@ so the comparison is partly circular. NCS-fact briefs name the company more ofte
 range from 0.11 (NCS-fact) to 0.28 (AdaGReS): the 0.6B writer sometimes invents or garbles figures whatever
 it reads.
 
-\paragraph{Event-level selection with complete sentences.} A team extension cuts every unit at its
-last complete sentence (re-counting its tokens) and adds \emph{NCS-event}: each company fact absent
-from the previous seven days raises an article's gain multiplier by 0.30 (at most three), and an
-article that only repeats an already selected same-event report is down-weighted to 0.15 of its gain
-(constants set by hand, not tuned). On 958 test stock-days that were not used to develop it (703 with
+\paragraph{Event-level selection with complete sentences.} We further test a variant,
+\emph{NCS-event}, that cuts every unit at its last complete sentence (re-counting its tokens) and
+changes the gain: each company fact absent from the previous seven days raises an article's gain
+multiplier by 0.30 (at most three), and an article that only repeats an already selected same-event
+report is down-weighted to 0.15 of its gain (constants set by hand, not tuned). On 958 test stock-days
+that were not used to develop it (703 with
 at least one new company fact), it keeps 0.89 of the day's rule-defined new company facts, against 0.77 for MMR. Again this measure is the one it
 optimizes: the reference facts and the selection share the same rule for company-linked sentences. On the same days, measures that use no facts show a tie with MMR: price capture 0.078 vs.\
 0.086 (difference $-0.009$, 95\% CI $[-0.035, +0.017]$), semantic coverage of the day's on-topic news

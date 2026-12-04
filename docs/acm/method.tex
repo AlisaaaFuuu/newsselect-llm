@@ -1,11 +1,37 @@
 \section{Method}
 \label{sec:method}
-
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+              inner sep=2pt, minimum height=6mm, text width=#1},
+  box/.default=42mm, >={Stealth[length=1.5mm]}]
+\node[box] (news) {Candidate pool $\mathcal{C}_{s,t}$: articles\\in $(O_{t-1},O_t]$ + 7-day history};
+\node[box, below=of news] (sel) {Selector under token budget $B$\\
+                   Recency / Relevance / MMR / Random / \textbf{NCS}};
+\node[box, below=of sel] (llm) {Frozen Qwen3-0.6B\\answer-slot scoring (cached per article)};
+\node[box, below=of llm] (feat) {Set features: LLM labels,\\embeddings and market\\features at $O_t$};
+\node[box, below=of feat] (ridge) {Ridge $\rightarrow$ cross-sectional rank};
+\node[box=22mm, right=5mm of llm] (mf) {\textbf{Model-free}\\fidelity, capture,\\signal IC};
+\node[box=22mm, right=5mm of ridge] (mi) {\textbf{Model IC}\\long--short portfolio};
+\draw[->] (news) -- (sel);
+\draw[->] (sel) -- (llm);
+\draw[->] (llm) -- (feat);
+\draw[->] (feat) -- (ridge);
+\draw[->] (llm) -- (mf);
+\draw[->] (ridge) -- (mi);
+\end{tikzpicture}
+\caption{Pipeline. Every selector sees the same pool, budget, LLM labels and model; only the
+selection differs. Selection quality is measured without training (right, top) before
+return prediction (right, bottom).}
+\label{fig:pipeline}
+\end{figure}
 \subsection{Task and timing}
 For stock $s$ and trading session $t$ we predict the open-to-close return $r_{s,t}=C_{s,t}/O_{s,t}-1$.
 The candidate pool $\mathcal{C}_{s,t}$ contains every article tagged with $s$ and published in
 $(O_{t-1},O_{t}]$, i.e.\ between the previous and the current 09:30~ET open, so all inputs are
-available before the session starts. Market features use only information known at $O_t$:
+available before the session starts; Figure~\ref{fig:pipeline} summarizes the pipeline. Market
+features use only information known at $O_t$:
 the overnight gap $O_t/C_{t-1}-1$, yesterday's close-to-close and open-to-close returns,
 5- and 20-day momentum, 20-day volatility, abnormal volume, and the SPY gap and return.
 Each article is a \emph{news unit}: its title plus lead paragraph, truncated to 160 tokens of the
@@ -106,13 +132,15 @@ the KV cache. Sentiment is $P(\text{positive})-P(\text{negative})$.
 Because extraction is \emph{per article}, its output can be cached and reused by every selector and
 budget: the LLM cost of the whole study is proportional to the number of articles, not to
 days$\times$methods$\times$budgets. Even so, scoring all 38{,}862 candidate (article, stock) pairs
-takes about 6 hours on our 2-vCPU machine (0.55\,s per article). We therefore distil the LLM:
+takes about 6 hours on our 2-vCPU machine (0.57\,s per article). We therefore distil the LLM:
 the teacher labels a stratified random sample of 5{,}993 articles (by stock and half-year,
 independent of returns). A ridge regression from the article's MiniLM embedding and entity
-relevance (the \emph{student}) is fitted on the 7{,}311 teacher-labelled articles dated before the
-test year and predicts the teacher's sentiment and event-type probabilities for all articles; no
-2023 text is used to fit it. We report the student's cross-validated fidelity to the teacher and repeat the key
-comparison with teacher labels on the scored sample (Section~\ref{sec:results}).
+relevance (the \emph{student}) is fitted on all 7{,}311 teacher-labelled candidates whose session
+precedes the test year (2{,}990 from the stratified sample in sessions before July 2022 and 4{,}321
+directly labelled candidates from sessions in 2022-H2), and predicts the teacher's sentiment and
+event-type probabilities for all articles; no 2023 text is used to fit it. We report the student's
+cross-validated fidelity to the teacher and repeat the key comparison with teacher labels on the
+scored sample (Section~\ref{sec:results}).
 
 \paragraph{Demo: live vs.\ precomputed.} In the demo, candidate loading and selection run live; the
 model rank shown is the precomputed prediction from the historical experiment (Ridge on cached
