@@ -1,0 +1,58 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{LLMs and news-based return prediction.}
+Lopez-Lira and Tang~\cite{lopezlira2023chatgpt} prompt ChatGPT to label headlines as good, bad or
+neutral for a firm and find that the scores predict next-day returns, while smaller models
+(GPT-1/2, BERT) do not; predictability appears only above a capacity threshold. Chen, Kelly and
+Xiu~\cite{chen2023expected} instead use LLM \emph{embeddings} of articles in a ridge-type model and
+predict returns; earlier, Ke, Kelly and Xiu~\cite{ke2019text} found the next-day price impact
+of fresh news about 70\% larger than that of stale news. Li et al.~\cite{li2025structured} show that
+LLM-extracted \emph{event} representations predict returns and are more interpretable than
+embeddings. Our pipeline combines both views (event labels and pooled embeddings) but studies a
+question these papers do not ask: when the LLM can only read a fixed number of tokens per stock-day,
+\emph{which} articles should it read? \emph{Implication for us:} with a 0.6B model we expect weak
+absolute predictability, so we measure selection quality with metrics that do not rely only on the
+noisy return-prediction signal.
+
+\paragraph{Stale versus new information.}
+Tetlock~\cite{tetlock2011stale} measures staleness as textual overlap with a firm's previous stories
+and finds that markets react less to stale news, while individual investors over-react to it,
+followed by reversals. Didisheim et al.~\cite{didisheim2026inefficient} isolate ``pure news'' by
+residualizing embeddings on firm characteristics and find a much stronger signal, but residualizing
+on a firm's own lagged news \emph{weakens} it, i.e.\ repeated news still carries unpriced
+information. This tension motivates our design choice to treat novelty as one weighted term
+rather than a hard filter, and to ablate it.
+
+\paragraph{Novelty and update detection.}
+Separating new from already-seen information is a long-standing problem in information retrieval:
+the TREC Novelty track asked systems to flag relevant \emph{and} new sentences in a document
+stream~\cite{soboroff2003novelty}; the DUC/TAC update-summarization task summarizes only what is new
+given earlier articles~\cite{dang2008tac}; TREC Temporal Summarization emitted timely updates about
+breaking events~\cite{aslam2013temporal}; and Schiffman's work at Columbia distinguished document-level
+first-story detection from statement-level new-information detection~\cite{schiffman2005}. In finance,
+commercial news analytics provide event-level novelty scores and fact-level event tagging
+(e.g.\ RavenPack~\cite{ravenpack}), and Fedyk and Hodson show that recombinations of
+old information move prices more than plain reprints~\cite{fedyk2023oldnews}. Tetlock's
+staleness~\cite{tetlock2011stale}, by contrast, is textual similarity. \emph{Our contribution is not the
+idea that factual novelty differs from textual novelty}, which these works establish, but testing it as
+a criterion for token-budgeted LLM context selection, against semantic novelty and standard selectors,
+with a cheap pre-LLM fact signature.
+
+\paragraph{Diversity-aware and budgeted selection.}
+MMR~\cite{carbonell1998mmr} trades relevance against redundancy with a pairwise penalty. Lin and
+Bilmes~\cite{lin2011class} show that representative coverage plus diversity can be written as a
+monotone submodular function and optimized greedily with guarantees, including under a budget
+(knapsack) constraint~\cite{lin2010budgeted,khuller1999budgeted}. Recent token-budgeted RAG
+selectors revisit this idea: AdaGReS~\cite{peng2025adagres} uses a relevance--redundancy objective
+with an adaptive trade-off, and work on budgeted long-document selection finds that the best
+selector depends on the budget and on whether an LLM consumes the context~\cite{rcd2026budget}.
+These methods select passages for one query at one time; they have no notion of what was already
+reported \emph{yesterday}, which is central for news. NCS adds historical novelty and freshness to a
+Lin--Bilmes-style coverage objective and evaluates selection by its downstream financial value.
+
+\paragraph{Long contexts.}
+Long-context models do not use all of their input equally well; information in the middle of a long
+context is often missed~\cite{liu2024lost}. This supports selecting a compact, non-redundant context
+before inference rather than concatenating every article, and it is why we vary the budget instead
+of assuming that more text is always better.

@@ -1,0 +1,87 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: ACM-Reference-Format.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Database file #1: refs.bib
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Warning--empty publisher in aslam2013temporal
+Warning--empty address in aslam2013temporal
+Warning--page numbers missing in both pages and numpages fields in aslam2013temporal
+Warning--empty publisher in carbonell1998mmr
+Warning--empty address in carbonell1998mmr
+Warning--no number and no volume in chen2023expected
+Warning--page numbers missing in both pages and numpages fields in chen2023expected
+Warning--empty publisher in dang2008tac
+Warning--empty address in dang2008tac
+Warning--page numbers missing in both pages and numpages fields in dang2008tac
+Warning--no number and no volume in dong2024fnspid
+Warning--page numbers missing in both pages and numpages fields in dong2024fnspid
+Warning--no number and no volume in drinkall2025dimensionality
+Warning--page numbers missing in both pages and numpages fields in drinkall2025dimensionality
+Warning--no number and no volume in li2025structured
+Warning--page numbers missing in both pages and numpages fields in li2025structured
+Warning--empty publisher in lin2010budgeted
+Warning--empty address in lin2010budgeted
+Warning--empty publisher in lin2011class
+Warning--empty address in lin2011class
+Warning--no number and no volume in lopezlira2023chatgpt
+Warning--page numbers missing in both pages and numpages fields in lopezlira2023chatgpt
+Warning--no number and no volume in peng2025adagres
+Warning--page numbers missing in both pages and numpages fields in peng2025adagres
+Warning--empty publisher in rcd2026budget
+Warning--empty address in rcd2026budget
+Warning--no number and no volume in qwen3
+Warning--page numbers missing in both pages and numpages fields in qwen3
+Warning--empty publisher in reimers2019sbert
+Warning--empty address in reimers2019sbert
+Warning--empty publisher in soboroff2003novelty
+Warning--empty address in soboroff2003novelty
+You've used 25 entries,
+            5981 wiz_defined-function locations,
+            1601 strings with 21562 characters,
+and the built_in function-call counts, 26187 in all, are:
+= -- 3433
+> -- 755
+< -- 2
++ -- 254
+- -- 277
+* -- 1697
+:= -- 2496
+add.period$ -- 126
+call.type$ -- 25
+change.case$ -- 163
+chr.to.int$ -- 25
+cite$ -- 57
+duplicate$ -- 2373
+empty$ -- 1674
+format.name$ -- 353
+if$ -- 6468
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 84
+newline$ -- 235
+num.names$ -- 175
+pop$ -- 975
+preamble$ -- 1
+purify$ -- 363
+quote$ -- 0
+skip$ -- 859
+stack$ -- 0
+substring$ -- 1825
+swap$ -- 199
+text.length$ -- 2
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 596
+warning$ -- 32
+while$ -- 161
+width$ -- 0
+write$ -- 499
+(There were 32 warnings)

@@ -1,0 +1,15 @@
+data/raw/
+models/*.gguf
+models/all-MiniLM-L6-v2/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+docs/*.aux
+docs/*.log
+docs/*.bbl
+docs/*.blg
+docs/*.out
+
+.DS_Store
+._*

@@ -1,0 +1,35 @@
+{
+  "labels": "student",
+  "methods": [
+    "recency",
+    "relevance",
+    "mmr",
+    "random",
+    "novelty_only",
+    "ncs",
+    "ncs_v1",
+    "ncs-no_cov",
+    "ncs-no_nov",
+    "ncs-no_hist",
+    "ncs-no_fresh",
+    "ncs-card",
+    "ncs+sal",
+    "ncs_tuned",
+    "ncs-fact",
+    "ncs_tuned-fact"
+  ],
+  "budgets": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "feature_sets": [
+    "mkt",
+    "mkt+llm",
+    "mkt+emb",
+    "mkt+llm+emb",
+    "mkt+llm+upd"
+  ],
+  "n_test_days": 250
+}

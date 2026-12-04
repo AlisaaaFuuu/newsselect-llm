@@ -1,0 +1,260 @@
+\section{Experimental Setup}
+\label{sec:setup}
+\paragraph{Labels used in each evaluation.}
+All selection-quality metrics on the validation and test periods use \emph{direct} LLM labels: we
+ran the teacher on every one of the 19{,}207 candidates in 2022-07 to 2023-12 (about 2.9 CPU-hours on 2 vCPUs; the LLM reads each full 160-token unit), so
+these results involve no distillation. The Ridge models need labels for the 2021--2022 training
+period as well and use the student (\input{tables/student.tex}).
+
+\paragraph{Metrics.}
+(1) \emph{Intrinsic}: share of distinct story clusters (cosine $\ge0.6$ components) covered,
+mean pairwise redundancy, mean novelty and relevance of the selected set, on stock-days where
+the budget binds.
+(2) \emph{Fidelity}: Spearman correlation, over binding stock-days, between the selected set's
+mean LLM sentiment and the sentiment of all candidates. This asks how much of the full-information
+signal survives the budget.
+(3) \emph{Information capture}: Spearman correlation between the selected set's sentiment and the
+market-adjusted return over the news window $(O_{t-1},O_t]$ (binding stock-days, pooled; and as a
+daily cross-sectional IC over all stocks). This is not a forecast; it measures whether the LLM read
+the news that actually moved the price.
+(4) \emph{Signal IC}: daily Rank IC between the selected set's sentiment and the next open-to-close
+return, a predictive test with no fitted parameters.
+(5) \emph{Model IC}: daily Rank IC of the Ridge predictions on the test year (the proposal's primary
+metric), plus a top-5/bottom-5 long--short portfolio before and after 5\,bp per side.
+Uncertainty: 95\% confidence intervals from a 5-day moving-block bootstrap (2{,}000 draws) for daily
+series, and a day-cluster bootstrap for pooled correlations. Method comparisons are \emph{paired}
+(same days and stocks), which removes the large common day-to-day variation. p-values use the
+bootstrap standard error (normal approximation). To control the family-wise error rate we apply
+Holm's correction within a \emph{primary family} that mirrors the proposal's question: at the main
+budget (256 tokens) on the test year, NCS and NCS-val each against Recency, Relevance and MMR on fidelity,
+capture and signal (9 tests per setting). We also report the conservative full family (every budget,
+baseline and metric: 100 tests per setting). Because one random draw can be lucky, the Random baseline
+is repeated with 20 seeds and every method is placed in that distribution.
+(6) \emph{Earnings days}: the same pooled metrics restricted to the two sessions around each EDGAR
+8-K earnings report date, which are known in advance and use no return information.
+
+\paragraph{What we report, and how it was chosen.}
+The main tables compare the proposal baselines with \emph{one} method in two settings:
+\textbf{NCS} with the default weights $(w_{\mathrm{cov}},w_{\mathrm{nov}},w_{\mathrm{rel}})=(1,0.6,0.3)$
+and cost-scaled gains ($r=1$), and \textbf{NCS-val}, the configuration with the highest mean capture on
+the \emph{validation} half-year among 162 candidates (materiality prior, $r\in\{0,\tfrac12,1\}$, novelty
+and coverage weights, and three novelty definitions: semantic, all rule-based facts, company-linked
+facts). NCS-val uses semantic novelty, the materiality prior, $r=0$ (no length penalty),
+$w_{\mathrm{nov}}=0.6$ and $w_{\mathrm{cov}}=2$; the best fact-level configuration was within noise of
+it (validation capture 0.070 vs.\ 0.071). Story-type features for the Ridge model lowered the
+validation IC for every selector and were dropped.
+Variants explored on the way appear only in the ablation table (Table~\ref{tab:ablation}):
+\emph{NCS-v1}, our pre-specified additive version, chose headline-level articles only 54\% of the time
+when the budget bound, no more than Random (53\%) and well below Relevance (69\%), because an off-topic
+article is trivially ``novel''; NCS therefore gates novelty and coverage by the aboutness probability
+(weights unchanged). \emph{NCS-fact} and \emph{NCS-tuned-fact} replace semantic by fact-level novelty
+(Section~\ref{sec:method}). \emph{The test year was not untouched throughout.} The aboutness gate,
+fact-level novelty, the fact check and the earnings-day split were added after we had seen
+test-period results of the first runs. Only the proposal baselines, NCS-v1 and the validation-only
+tuning are free of test-period influence; results for the gate, fact novelty, the fact check and
+earnings days are \emph{exploratory}.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/model_free.tex}
+\input{tables/model_free_caption.tex}
+\label{tab:modelfree}
+\end{table*}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/paired.tex}
+\caption{Primary family: paired differences at 256 tokens on the test year (variant minus baseline).
+$^{*}p<0.05$ unadjusted; $^{\dagger}$significant after Holm correction within the setting's 9 tests.}
+\label{tab:paired}
+\end{table}
+
+\paragraph{The LLM signal is real, but mostly contemporaneous.}
+With every article read, the selected sentiment explains the market-adjusted move over the news window
+(daily capture IC $+0.067$, $t=3.6$, Table~\ref{tab:modelfree}), so even a 0.6B model extracts
+price-relevant direction. Its link to the \emph{next} open-to-close return is positive but not
+significant (signal IC $+0.019$, $t=0.9$). This is consistent with the stocks being the 35 most
+covered U.S.\ large caps, where news is priced by the open, and with Lopez-Lira and Tang's finding
+that small models do not predict returns~\cite{lopezlira2023chatgpt}.
+
+\paragraph{RQ: does novelty/coverage selection keep more information under the same budget?}
+It depends on what ``information'' means (Table~\ref{tab:paired}, Figure~\ref{fig:modelfree}).
+\begin{itemize}
+\item \textbf{Fidelity: yes, robustly} (also after removing price-move reports, below). NCS reproduces the all-news sentiment better than every
+proposal baseline at 256 tokens (+0.043 vs.\ Recency, +0.038 vs.\ Relevance, +0.031 vs.\ MMR), and
+all three differences survive Holm correction in the primary family ($p_{\text{Holm}}\le0.006$);
+NCS beats all 20 random seeds, while Recency, Relevance and MMR fall below the random average. The
+same ordering appears with student labels over 2021--2023.
+\item \textbf{Price-relevant information: not with semantic novelty.} Default NCS captures less of the
+news-window move than Relevance and MMR (0.079 vs.\ 0.100 and 0.096 at 256 tokens; not significant).
+The ablations (Table~\ref{tab:ablation}) show capture rising with relevance and falling with
+diversity, and cost-scaled gains favouring short, low-content items.
+\item \textbf{Tuning on validation trades fidelity for capture.} NCS-val, chosen on the validation
+half-year, reaches Relevance-level capture on the test year (0.104 vs.\ 0.100 for Relevance and 0.096 for
+MMR at 256 tokens; 0.075 vs.\ 0.070 and 0.086 at 512), but none of its paired differences is significant
+($+0.004$, $p=0.79$ and $+0.008$, $p=0.57$ vs.\ Relevance and MMR at 256), and its fidelity advantage
+shrinks to $+0.007$ over MMR (n.s.). Diversity and price relevance pull in different directions; one
+setting of NCS cannot win both.
+\end{itemize}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/fact_check.tex}
+\caption{Which novelty carries price information? Headline-level held-out articles (direct LLM labels)
+classified against the stock's earlier reports; Spearman correlation of LLM sentiment with the
+abnormal news-window return; stock-day cluster bootstrap.}
+\label{tab:factcheck}
+\end{table*}
+
+\paragraph{Why semantic novelty failed, and fact-level novelty (exploratory).}
+Table~\ref{tab:factcheck} tests the novelty measures directly, without any selector. Articles that are
+\emph{semantically new} (61\% of headline-level articles) correlate little with the news-window move
+($+0.047$), about as little as re-reports of known facts ($+0.058$). Same-story \emph{updates} with new
+company facts correlate more ($+0.157$; difference to repeats $+0.099$, $p=0.002$; to new stories
+$+0.109$, $p=0.004$). \emph{This contrast is largely driven by articles that report the stock's own price
+move} (30\% of updates vs.\ 14--21\% of the other classes, broad definition below); without them it is no longer significant
+(sensitivity below). The fact check therefore explains why semantic novelty did not help, but it is not
+evidence that updates carry more price-moving information. Plugged into the selector (ablation table),
+fact novelty changes test capture little at the default weights (0.079 to 0.085 at 256 tokens) and
+reaches 0.111 with the best fact-level weights (NCS-tuned-fact), but that configuration was not the
+validation choice, and its gains over Relevance and MMR are not significant (+0.011, $p=0.43$; +0.016,
+$p=0.25$). The 20-seed Random baseline shows why caution is needed: at 256 tokens its test capture ranges
+from 0.048 to 0.105 across seeds, so differences of 0.01--0.02 are within selection luck.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/events.tex}
+\input{tables/events_caption.tex}
+\label{tab:events}
+\end{table}
+
+\paragraph{Earnings days.} Where news matters most, its signal is much stronger: capture rises from
+about 0.1 on all binding days to 0.20--0.52 on earnings days (Table~\ref{tab:events}). Recency is by far
+the worst rule there (0.113 at 256 tokens): the newest items before an earnings open are market wraps,
+not the report. NCS beats Recency by +0.22 on validation+test ($p_{\text{Holm}}=0.033$ within the 16
+earnings-day tests), NCS-val by a similar +0.22 ($p_{\text{Holm}}=0.08$); both are close to Relevance and
+MMR (0.335 and 0.332 vs.\ 0.395 and 0.389), and the differences to Relevance and MMR are not significant
+with $\sim$100 event stock-days.
+
+\paragraph{Return ranking (proposal primary metric).}
+No selection method improves the out-of-sample Rank IC of the Ridge model over the market-only
+model ($+0.017$, 95\% CI $[-0.011,+0.042]$; Table~\ref{tab:predictive}), and no paired difference
+between selectors is significant at 256 tokens or above. At 128 tokens (one or two articles), the
+signal IC of NCS is lower than Relevance and MMR ($-0.035$ and $-0.034$, $p=0.002$ unadjusted; not
+significant after Holm correction over the full family, $p_{\text{Holm}}\ge0.20$): when the LLM can read a single
+article, it should arguably read the most on-topic one, not the most novel one.
+Long--short portfolios mostly have positive gross Sharpe ratios (e.g.\ 1.34 market only, 0.72 NCS at
+256), but all are negative after 5\,bp per side, because a daily open-to-close strategy trades its full book twice a day.
+
+\begin{table}[t]
+\centering\small
+\input{tables/predictive.tex}
+\caption{Ridge model (market + LLM features), mean daily Rank IC on the test year. No entry differs
+significantly from market only; CIs are about $\pm0.022$.}
+\label{tab:predictive}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/ablation.tex}
+\caption{Ablations and development variants at 256 tokens (``--'': component removed). NCS-v1 is the
+pre-specified additive version; NCS-fact and NCS-tuned-fact use fact-level novelty (exploratory).
+Intrinsic columns are means over binding stock-days 2021--2023; capture uses direct LLM labels on the
+validation and test periods.}
+\label{tab:ablation}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/model_free.png}
+\caption{Fidelity rises with budget for all methods, with NCS on top up to 512 tokens. Information
+capture peaks at 256 tokens, with Relevance, MMR and NCS-val on top. The signal IC is near zero
+at 128 tokens and close to the all-news level (dashed) from 256 tokens on.}
+\label{fig:modelfree}
+\end{figure*}
+
+\paragraph{Sensitivity: articles crawled after the open.}
+Removing every article captured only after its session opened (4.5\% of test candidates, from pools
+and history alike) leaves the conclusions unchanged: on the test year the all-news capture IC is
+0.078 (vs.\ 0.067) and the signal IC 0.018 (vs.\ 0.019); at 256 tokens NCS still has the highest
+fidelity ($+0.047$, $+0.041$, $+0.034$ vs.\ Recency, Relevance, MMR; $p\le0.001$) and NCS-val still ties
+Relevance on capture ($+0.008$, $p=0.57$). Late-crawled
+pages therefore do not inflate either the contemporaneous or the predictive results.
+
+\paragraph{Sensitivity: price-move reports.}
+Some articles report the stock's own price move (e.g.\ ``Tesla soars 10\% after \ldots''); their sentiment
+matches the news-window return because they describe it, not because they carry price-moving
+information. This affects contemporaneous measures only: predictive inputs are published before the
+open. We remove such articles from pools and history under three definitions: the headline names the
+company and contains a move word or ``up/down $N$\%'' (637 of 14{,}945 test candidates); a narrow
+headline pattern (``shares/stock'' with a move verb; 699, mostly market-wide moves); and any price-move
+action in the fact signature (3{,}037; broad, it also catches e.g.\ ``drops support''). The all-news
+capture IC falls from 0.067 to 0.043, 0.058 and 0.045, and stays positive. The update advantage of
+Table~\ref{tab:factcheck} is no longer significant under the own-move and the broad definitions
+($+0.043$, $p=0.24$; $+0.032$, $p=0.42$ vs.\ repeats) and weaker under the narrow one ($+0.077$, $p=0.03$).
+Selectors still tie on capture. NCS's fidelity gain, which involves no returns, is unchanged under the
+two headline definitions ($+0.023$ to $+0.042$, $p\le0.009$) and smaller under the broad one ($+0.015$ to
+$+0.020$, $p=0.03$--$0.23$), which removes a fifth of the candidates. The signal IC barely moves (0.014,
+0.017 and 0.013 vs.\ 0.019).
+
+\paragraph{Cost efficiency: how much to read.}
+Table~\ref{tab:cost} and Figure~\ref{fig:frontier} put cost and quality on one scale for the test
+year. Reading every candidate costs 344 tokens per stock-day on average, but the distribution is
+heavily skewed (median 189, 99th percentile 2{,}355, maximum 12{,}709), and the busiest 10\% of
+stock-days account for 41\% of all tokens; a budget therefore mainly caps the worst case and makes
+cost predictable. Quality saturates early. With relevance-first selection (Relevance, MMR or
+NCS-val), the daily capture IC at 128 tokens (24\% of the tokens) and at 256 tokens (47\%) is
+on par with reading everything (0.049--0.074 vs.\ 0.067; all within noise, 95\% CI $\approx\pm0.036$).
+The rule matters at the smallest budget: Recency at 128 tokens falls to 0.035. Per-article LLM scoring
+time scales with the number of articles read, from 2.2\,s per stock-day for all news to 0.7\,s at
+128 tokens and 1.1\,s at 256 tokens (measured 0.57\,s per article). A single set-level extraction is
+dominated by generating the answer (measured 9.3\,ms per input token vs.\ 52\,ms per output token),
+so a shorter context saves less there (about 9.4\,s vs.\ 11.9\,s with a 200-token answer), but it
+improves output quality (Table~\ref{tab:extraction}).
+
+\paragraph{Cost efficiency: how the pipeline spends compute.}
+Selection costs 0.01--0.2\,ms per stock-day. Answer-slot scoring was measured against generating a
+minimal JSON answer on the same 40 articles: 0.57\,s vs.\ 1.39\,s per article (2.5$\times$ faster),
+with no parse failures vs.\ 10\% invalid JSON. Per-article caching made the whole study cost
+22{,}202 LLM calls (a 5{,}993-article sample plus 16{,}209 remaining held-out candidates) instead of
+one call per selected set (620{,}945 stock-day $\times$ method $\times$ budget selections).
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{tables/cost.tex}}
+\caption{Cost and quality per stock-day, test year (3{,}870 stock-days with news). Scoring time =
+articles read $\times$ measured 0.57\,s (Qwen3-0.6B, 2 vCPUs). Capture IC: daily cross-sectional
+correlation with the abnormal news-window return, all 35 stocks.}
+\label{tab:cost}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/frontier.png}
+\caption{Cost--quality frontier (test year). Relevance-first selection is within noise of the all-news
+level (dashed) from about 80 tokens per stock-day and above it at about 160; Recency trails at 80.}
+\label{fig:frontier}
+\end{figure}
+
+\paragraph{Extraction checks.}
+Table~\ref{tab:extraction} compares set-level extraction from the NCS selection and from all
+news on 20 random test-year stock-days where 256 tokens bind. With all news the prompt is 2.1$\times$
+longer and latency 45\% higher. The output is valid JSON less often (65\% vs.\ 85\%); every failure,
+in both conditions, came from the answer hitting the 320-token output cap because the model kept
+listing events. The model also cites a smaller share of the articles it was given (57\% vs.\ 82\%),
+in line with long inputs being used unevenly~\cite{liu2024lost}. Every citation that was produced
+pointed to an existing article. With $n=20$ these are indicative numbers, not a significance test.
+
+\begin{table*}[t]
+\centering\small
+\input{tables/extraction.tex}
+\caption{Set-level event extraction with citations (Qwen3-0.6B, greedy decoding), 20 random binding
+test-year stock-days. ``All news'' is capped at 1{,}600 article tokens to fit the 2{,}048-token context.}
+\label{tab:extraction}
+\end{table*}

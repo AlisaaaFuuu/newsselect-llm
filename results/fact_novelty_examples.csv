@@ -1,0 +1,16 @@
+ticker,session,title,sem_nov,fact_nov,sent,ab_win
+META,2023-02-02,Meta Sales Beat Expectations as Facebook Grows; Shares Soar,0.3994084596633911,1.0,0.9993317496511904,0.21498819609556286
+META,2023-02-02,Mark Zuckerberg is among the top gainers in wealth this year as Meta shares surge on the company's cost-cutting spree,0.3404797315597534,0.7719595730304718,0.999167308347975,0.21498819609556286
+META,2023-02-02,Meta CEO Mark Zuckerberg makes a U-turn on metaverse spending as Reality Labs is hit with a new 'efficiency' mantra,0.15551817417144775,1.0,-0.9709340795367529,0.21498819609556286
+NFLX,2023-10-19,"Netflix hikes prices, smashes user growth forecast",0.1655603051185608,0.8145689517259598,0.9720966524747352,0.1605677505529709
+NFLX,2023-10-19,Netflix's password-sharing crackdown reels in subscribers as it raises prices for its premium plan,0.27200084924697876,0.9191112071275711,0.8755118376200557,0.1605677505529709
+NFLX,2023-10-19,Netflix to Raise Prices After Best Subscriber Gain in Years,0.37583041191101074,0.4126971960067749,0.921203252851642,0.1605677505529709
+NFLX,2023-10-19,Netflix hikes prices in the UK,0.25735461711883545,0.43253767490386963,-0.012442473228604312,0.1605677505529709
+TSLA,2023-01-09,Elon Musk's attorneys argue his Twitter purchase has caused so much 'local negativity' that a class action trial should be moved from California to Texas,0.340263307094574,1.0,-0.9885989049263817,0.13466949907910997
+TSLA,2023-01-09,Elon Musk's net worth has already dropped $13 billion this year,0.11052250862121582,0.5552612543106079,-0.9670764775456607,0.13466949907910997
+TSLA,2023-01-09,Tesla investor and former 'fanboy' questions whether Elon Musk is purposely tanking the carmaker's stock,0.38441258668899536,0.8311356753110886,-0.9552026365881171,0.13466949907910997
+AMZN,2022-10-28,"Stocks trending after hours: Apple, Amazon, Intel, and more",0.37467771768569946,0.6873388588428497,0.7353148301797925,-0.13218344144865257
+META,2023-04-27,Facebook-parent Meta soars as AI powers return to growth,0.32710719108581543,1.0,0.9997389590307927,0.12820561505952743
+ORCL,2023-09-12,Oracle Corporation (NYSE:ORCL) Q1 2024 Earnings Call Transcript,0.3967801332473755,1.0,0.9964055743295556,-0.11474109664108023
+TSLA,2023-06-09,Tesla superchargers for GM EVs: Drivers to gain access to fast-charging network in 2024,0.21486443281173706,0.47878479957580566,0.8146657013323062,0.10299967139941502
+TSLA,2023-06-09,Tesla stock jumps on EV charging tie-up with GM,0.36006224155426025,0.7866874039173126,0.9974720579177713,0.10299967139941502

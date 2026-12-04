@@ -1,0 +1,37 @@
+{
+  "config": "prior=1,r=0,nov=0.6,cov=2",
+  "params": {
+    "w_cov": 2.0,
+    "w_nov": 0.6,
+    "w_rel": 0.3,
+    "tau_hours": 12.0,
+    "cost_exp": 0.0,
+    "gate": true,
+    "use_prior": true,
+    "novelty": "semantic",
+    "extra": {}
+  },
+  "val_capture": {
+    "256": 0.11360459669572577,
+    "512": 0.02841263597645336,
+    "mean": 0.07100861633608957
+  },
+  "fact_config": "prior=1,r=0,nov=0.3,cov=1,fact=company",
+  "fact_params": {
+    "w_cov": 1.0,
+    "w_nov": 0.3,
+    "w_rel": 0.3,
+    "tau_hours": 12.0,
+    "cost_exp": 0.0,
+    "gate": true,
+    "use_prior": true,
+    "novelty": "fact",
+    "extra": {}
+  },
+  "fact_scope": "company",
+  "fact_val_capture": {
+    "256": 0.13124204052782992,
+    "512": 0.008206060277242765,
+    "mean": 0.06972405040253635
+  }
+}

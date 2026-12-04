@@ -1,0 +1,10 @@
+{
+  "n": 40,
+  "threads": 2,
+  "slot_seconds_mean": 0.5650856045497221,
+  "gen_seconds_mean": 1.388367068324942,
+  "speedup": 2.456914593376054,
+  "gen_output_tokens_mean": 14.15,
+  "gen_valid_json_share": 0.9,
+  "slot_parse_failures": 0
+}

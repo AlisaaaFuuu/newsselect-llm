@@ -1,0 +1,307 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{25}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Aslam et~al\mbox{.}(2013)]%
+        {aslam2013temporal}
+\bibfield{author}{\bibinfo{person}{Javed~A. Aslam}, \bibinfo{person}{Matthew
+  Ekstrand-Abueg}, \bibinfo{person}{Virgil Pavlu}, \bibinfo{person}{Fernando
+  Diaz}, {and} \bibinfo{person}{Tetsuya Sakai}.}
+  \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{{TREC} 2013 Temporal Summarization}. In
+  \bibinfo{booktitle}{\emph{Proc. Twenty-Second Text REtrieval Conference (TREC
+  2013)}}.
+\newblock
+
+
+\bibitem[Carbonell and Goldstein(1998)]%
+        {carbonell1998mmr}
+\bibfield{author}{\bibinfo{person}{Jaime Carbonell} {and} \bibinfo{person}{Jade
+  Goldstein}.} \bibinfo{year}{1998}\natexlab{}.
+\newblock \showarticletitle{The Use of {MMR}, Diversity-Based Reranking for
+  Reordering Documents and Producing Summaries}. In
+  \bibinfo{booktitle}{\emph{Proc. SIGIR}}. \bibinfo{pages}{335--336}.
+\newblock
+
+
+\bibitem[Chen et~al\mbox{.}(2023)]%
+        {chen2023expected}
+\bibfield{author}{\bibinfo{person}{Yifei Chen}, \bibinfo{person}{Bryan~T.
+  Kelly}, {and} \bibinfo{person}{Dacheng Xiu}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Expected Returns and Large Language Models}.
+\newblock \bibinfo{journal}{\emph{SSRN Working Paper 4416687}}
+  (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Dang and Owczarzak(2008)]%
+        {dang2008tac}
+\bibfield{author}{\bibinfo{person}{Hoa~Trang Dang} {and}
+  \bibinfo{person}{Karolina Owczarzak}.} \bibinfo{year}{2008}\natexlab{}.
+\newblock \showarticletitle{Overview of the {TAC} 2008 Update Summarization
+  Task}. In \bibinfo{booktitle}{\emph{Proc. Text Analysis Conference}}.
+\newblock
+
+
+\bibitem[Didisheim et~al\mbox{.}(2026)]%
+        {didisheim2026inefficient}
+\bibfield{author}{\bibinfo{person}{Antoine Didisheim},
+  \bibinfo{person}{Bryan~T. Kelly}, \bibinfo{person}{Mohammad Pourmohammadi},
+  {and} \bibinfo{person}{Hanqing Tian}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{The Inefficient Pricing of News}}.
+\newblock \bibinfo{type}{NBER Working Paper} 35093.
+  \bibinfo{institution}{National Bureau of Economic Research}.
+\newblock
+
+
+\bibitem[Dong et~al\mbox{.}(2024)]%
+        {dong2024fnspid}
+\bibfield{author}{\bibinfo{person}{Zihan Dong}, \bibinfo{person}{Xinyu Fan},
+  {and} \bibinfo{person}{Zhiyuan Peng}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{FNSPID}: A Comprehensive Financial News Dataset in
+  Time Series}.
+\newblock \bibinfo{journal}{\emph{arXiv:2402.06698}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Drinkall(2025)]%
+        {drinkall2023yahoo}
+\bibfield{author}{\bibinfo{person}{Felix Drinkall}.}
+  \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{financial-news-dataset: Yahoo Finance articles
+  2017--2023 from Common Crawl}.
+\newblock
+  \bibinfo{howpublished}{\url{https://github.com/felixdrinkall/financial-news-dataset}}.
+\newblock
+
+
+\bibitem[Drinkall et~al\mbox{.}(2025)]%
+        {drinkall2025dimensionality}
+\bibfield{author}{\bibinfo{person}{Felix Drinkall}, \bibinfo{person}{Janet~B.
+  Pierrehumbert}, {and} \bibinfo{person}{Stefan Zohren}.}
+  \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{When Dimensionality Hurts: The Role of {LLM}
+  Embedding Compression for Noisy Regression Tasks}.
+\newblock \bibinfo{journal}{\emph{arXiv:2502.02199}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Fedyk and Hodson(2023)]%
+        {fedyk2023oldnews}
+\bibfield{author}{\bibinfo{person}{Anastassia Fedyk} {and}
+  \bibinfo{person}{James Hodson}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{When Can the Market Identify Old News?}
+\newblock \bibinfo{journal}{\emph{Journal of Financial Economics}}
+  \bibinfo{volume}{149}, \bibinfo{number}{1} (\bibinfo{year}{2023}),
+  \bibinfo{pages}{92--113}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.jfineco.2023.04.008}
+\showDOI{\tempurl}
+
+
+\bibitem[jiaren19(2026)]%
+        {marketdata}
+\bibfield{author}{\bibinfo{person}{jiaren19}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{market-data: Daily {Yahoo Finance} {OHLCV} {CSVs}}.
+\newblock
+  \bibinfo{howpublished}{\url{https://github.com/jiaren19/market-data}}.
+\newblock
+
+
+\bibitem[Ke et~al\mbox{.}(2019)]%
+        {ke2019text}
+\bibfield{author}{\bibinfo{person}{Zheng~Tracy Ke}, \bibinfo{person}{Bryan~T.
+  Kelly}, {and} \bibinfo{person}{Dacheng Xiu}.}
+  \bibinfo{year}{2019}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Predicting Returns with Text Data}}.
+\newblock \bibinfo{type}{NBER Working Paper} 26186.
+  \bibinfo{institution}{National Bureau of Economic Research}.
+\newblock
+
+
+\bibitem[Khuller et~al\mbox{.}(1999)]%
+        {khuller1999budgeted}
+\bibfield{author}{\bibinfo{person}{Samir Khuller}, \bibinfo{person}{Anna Moss},
+  {and} \bibinfo{person}{Joseph Naor}.} \bibinfo{year}{1999}\natexlab{}.
+\newblock \showarticletitle{The Budgeted Maximum Coverage Problem}.
+\newblock \bibinfo{journal}{\emph{Inform. Process. Lett.}}
+  \bibinfo{volume}{70}, \bibinfo{number}{1} (\bibinfo{year}{1999}),
+  \bibinfo{pages}{39--45}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2025)]%
+        {li2025structured}
+\bibfield{author}{\bibinfo{person}{Gang Li}, \bibinfo{person}{Dandan Qiao},
+  {and} \bibinfo{person}{Mingxuan Zheng}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Structured Event Representation and Stock Return
+  Predictability}.
+\newblock \bibinfo{journal}{\emph{arXiv:2512.19484}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Lin and Bilmes(2010)]%
+        {lin2010budgeted}
+\bibfield{author}{\bibinfo{person}{Hui Lin} {and} \bibinfo{person}{Jeff
+  Bilmes}.} \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Multi-document Summarization via Budgeted
+  Maximization of Submodular Functions}. In \bibinfo{booktitle}{\emph{Proc.
+  NAACL-HLT}}. \bibinfo{pages}{912--920}.
+\newblock
+
+
+\bibitem[Lin and Bilmes(2011)]%
+        {lin2011class}
+\bibfield{author}{\bibinfo{person}{Hui Lin} {and} \bibinfo{person}{Jeff
+  Bilmes}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{A Class of Submodular Functions for Document
+  Summarization}. In \bibinfo{booktitle}{\emph{Proc. ACL-HLT}}.
+  \bibinfo{pages}{510--520}.
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2024)]%
+        {liu2024lost}
+\bibfield{author}{\bibinfo{person}{Nelson~F. Liu}, \bibinfo{person}{Kevin Lin},
+  \bibinfo{person}{John Hewitt}, \bibinfo{person}{Ashwin Paranjape},
+  \bibinfo{person}{Michele Bevilacqua}, \bibinfo{person}{Fabio Petroni}, {and}
+  \bibinfo{person}{Percy Liang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Lost in the Middle: How Language Models Use Long
+  Contexts}.
+\newblock \bibinfo{journal}{\emph{Transactions of the Association for
+  Computational Linguistics}}  \bibinfo{volume}{12} (\bibinfo{year}{2024}),
+  \bibinfo{pages}{157--173}.
+\newblock
+
+
+\bibitem[Lopez-Lira and Tang(2023)]%
+        {lopezlira2023chatgpt}
+\bibfield{author}{\bibinfo{person}{Alejandro Lopez-Lira} {and}
+  \bibinfo{person}{Yuehua Tang}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Can {ChatGPT} Forecast Stock Price Movements?
+  Return Predictability and Large Language Models}.
+\newblock \bibinfo{journal}{\emph{arXiv:2304.07619}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Peng et~al\mbox{.}(2025)]%
+        {peng2025adagres}
+\bibfield{author}{\bibinfo{person}{Chao Peng}, \bibinfo{person}{Bin Wang},
+  \bibinfo{person}{Zhilei Long}, {and} \bibinfo{person}{Jinfang Sheng}.}
+  \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{{AdaGReS}: Adaptive Greedy Context Selection via
+  Redundancy-Aware Scoring for Token-Budgeted {RAG}}.
+\newblock \bibinfo{journal}{\emph{arXiv:2512.25052}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Qureshi et~al\mbox{.}(2026)]%
+        {rcd2026budget}
+\bibfield{author}{\bibinfo{person}{Khizar Qureshi}, \bibinfo{person}{Geoffrey
+  Martin}, {and} \bibinfo{person}{Yifan Peng}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Budget-Aware Routing for Long Clinical Text}. In
+  \bibinfo{booktitle}{\emph{Findings of the Association for Computational
+  Linguistics: ACL 2026}}. \bibinfo{pages}{42583--42598}.
+\newblock
+
+
+\bibitem[{Qwen Team}(2025)]%
+        {qwen3}
+\bibfield{author}{\bibinfo{person}{{Qwen Team}}.}
+  \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Qwen3 Technical Report}.
+\newblock \bibinfo{journal}{\emph{arXiv:2505.09388}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[{RavenPack}(2016)]%
+        {ravenpack}
+\bibfield{author}{\bibinfo{person}{{RavenPack}}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{RavenPack News Analytics: User Guide,
+  Version 4.0}}.
+\newblock RavenPack.
+\newblock
+
+
+\bibitem[Reimers and Gurevych(2019)]%
+        {reimers2019sbert}
+\bibfield{author}{\bibinfo{person}{Nils Reimers} {and} \bibinfo{person}{Iryna
+  Gurevych}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Sentence-{BERT}: Sentence Embeddings using Siamese
+  {BERT}-Networks}. In \bibinfo{booktitle}{\emph{Proc. EMNLP-IJCNLP}}.
+  \bibinfo{pages}{3982--3992}.
+\newblock
+
+
+\bibitem[Schiffman(2005)]%
+        {schiffman2005}
+\bibfield{author}{\bibinfo{person}{Barry Schiffman}.}
+  \bibinfo{year}{2005}\natexlab{}.
+\newblock \emph{\bibinfo{title}{Learning to Identify New Information}}.
+\newblock \bibinfo{thesistype}{Ph.\,D. Dissertation}. \bibinfo{school}{Columbia
+  University}.
+\newblock
+
+
+\bibitem[Soboroff and Harman(2003)]%
+        {soboroff2003novelty}
+\bibfield{author}{\bibinfo{person}{Ian Soboroff} {and} \bibinfo{person}{Donna
+  Harman}.} \bibinfo{year}{2003}\natexlab{}.
+\newblock \showarticletitle{Overview of the {TREC} 2003 Novelty Track}. In
+  \bibinfo{booktitle}{\emph{Proc. Twelfth Text REtrieval Conference (TREC
+  2003)}}. \bibinfo{pages}{38--53}.
+\newblock
+
+
+\bibitem[Tetlock(2011)]%
+        {tetlock2011stale}
+\bibfield{author}{\bibinfo{person}{Paul~C. Tetlock}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{All the News That's Fit to Reprint: Do Investors
+  React to Stale Information?}
+\newblock \bibinfo{journal}{\emph{Review of Financial Studies}}
+  \bibinfo{volume}{24}, \bibinfo{number}{5} (\bibinfo{year}{2011}),
+  \bibinfo{pages}{1481--1512}.
+\newblock
+
+
+\end{thebibliography}

@@ -1,0 +1,50 @@
+\section{Data}
+\label{sec:data}
+
+\paragraph{Data choice and sources.}
+Following the TA's suggestion, our proposal planned to collect news through APIs and publisher
+archives, keeping the original text, URLs, company identifiers, and publication and collection
+times, with FNSPID~\cite{dong2024fnspid} only to fill gaps and public data as the fallback if
+collection yielded too little history. In a later discussion the TA again recommended collected,
+timestamped news over FNSPID. Collecting news ourselves from now on cannot supply the multi-year
+history this evaluation needs, so, as the proposal's fallback foresaw, \emph{the main experiments use
+public historical data}: Yahoo Finance pages captured by Common Crawl, as extracted and released by
+Drinkall et al.~\cite{drinkall2023yahoo,drinkall2025dimensionality}. We did not crawl these
+articles ourselves; we downloaded the released extraction and did all cleaning and processing
+(ticker validation, universe selection, session assignment, units and token costs) ourselves.
+Each record keeps the title, description, full text, URL, publication time, crawl (collection) time
+and the tickers Yahoo tagged. Daily open/close/adjusted-close prices come from a public Yahoo Finance
+mirror~\cite{marketdata}. \texttt{scripts/download\_data.sh} rebuilds \texttt{data/raw/} from both
+sources. A live collector that would satisfy the TA's suggestion for new data is future work.
+
+\paragraph{Timestamps.}
+Publication times are in UTC and precede the crawl time for 99.9\% of articles (median lag 52
+minutes; 1st percentile 8 minutes), so we use publication time to place an article before or after
+an open. A unit test checks that an article published at 09:29~ET belongs to that day's session and
+one published at 09:31~ET to the next.
+
+Publication time alone does not guarantee that the stored text was available before the open: 673
+of the 14{,}945 test candidates (4.5\%; 1{,}052 of 19{,}207 held-out) were captured only after their
+session opened, so their text may include later updates. Section~\ref{sec:results} repeats the main
+comparisons without them.
+
+\paragraph{Ticker validation.}
+The automatic ticker tags are noisy: single-letter tickers (T, C, V) match unrelated text and site
+boilerplate mentions popular companies. We keep an (article, stock) pair only if a company alias
+appears in the title or lead (\emph{headline-level}, 49\% of pairs) or at least twice in the body
+(\emph{body-level}). Body-level pairs are kept on purpose: a real ticker-tagged feed contains such
+tangential items, and handling them is part of the selection problem.
+
+\paragraph{Universe and sample.}
+The universe is the 35 large U.S. stocks with at least 150 validated articles in 2021--2023
+(AAPL 5{,}004 to CSCO 157). The proposal planned to start with 3 stocks; we expanded to 35 so that
+a daily cross-sectional Rank IC is meaningful (with 3 names a daily rank correlation can take only a
+few values). The study covers 38{,}862 (article, stock) candidates from 29{,}906 unique articles,
+assigned to 9{,}553 stock-sessions with news (mean 4.0 candidates, 90th percentile 9, maximum 206).
+Chronological splits: train 2021-01-04 to 2022-06-30, validation 2022-07-01 to 2022-12-30, test
+2023-01-03 to 2023-12-29 (250 sessions). Articles from December 2020 serve only as novelty history.
+
+\paragraph{How often the budget binds.}
+Selection only matters when the candidates do not fit the budget. This happens on 65.9\%, 37.7\%,
+17.8\% and 5.1\% of stock-sessions with news at 128, 256, 512 and 1{,}024 tokens. All selectors
+return the full pool otherwise, so their outputs are identical on those days.

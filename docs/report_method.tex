@@ -1,0 +1,135 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Task and timing}
+For stock $s$ and trading session $t$ we predict the open-to-close return $r_{s,t}=C_{s,t}/O_{s,t}-1$.
+The candidate pool $\mathcal{C}_{s,t}$ contains every article tagged with $s$ and published in
+$(O_{t-1},O_{t}]$, i.e.\ between the previous and the current 09:30~ET open, so all inputs are
+available before the session starts. Market features use only information known at $O_t$:
+the overnight gap $O_t/C_{t-1}-1$, yesterday's close-to-close and open-to-close returns,
+5- and 20-day momentum, 20-day volatility, abnormal volume, and the SPY gap and return.
+Each article is a \emph{news unit}: its title plus lead paragraph, truncated to 160 tokens of the
+downstream LLM's tokenizer; the unit's token count is its cost $c_i$ (median 86, 10th--90th
+percentile 34--160). The LLM reads the whole unit, so the budget counts exactly the tokens the
+model reads. A selector must return $S\subseteq\mathcal{C}_{s,t}$ with
+$\sum_{i\in S}c_i\le B$ for budgets $B\in\{128,256,512,1024\}$.
+
+\subsection{Baselines}
+\textbf{Recency} takes the newest articles first; \textbf{Relevance} ranks by cosine similarity
+to the stock's entity profile (mean embedding of its training-period headline-level articles);
+\textbf{MMR}~\cite{carbonell1998mmr} greedily maximizes
+$\lambda\,\mathrm{rel}_i-(1-\lambda)\max_{j\in S}\mathrm{sim}(i,j)$ with $\lambda=0.7$; \textbf{Random}
+is a sanity check. All fill the budget greedily, skipping items that no longer fit. We also report
+\textbf{All news} (no budget) as an upper reference and \textbf{Market only} as a lower one.
+
+\subsection{Proposed: Novelty-Coverage Selection (NCS)}
+NCS maximizes
+\begin{equation}
+\begin{aligned}
+F(S)={}&w_{\mathrm{cov}}\,\frac{\sum_{j\in\mathcal{C}}\rho_j\max_{i\in S}\mathrm{sim}^+(i,j)}{\sum_{j\in\mathcal{C}}\rho_j}\\
+&+\sum_{i\in S} f_i\,g_i\big(w_{\mathrm{rel}}+w_{\mathrm{nov}}\,\mathrm{nov}_i\big),
+\quad \textstyle\sum_{i\in S}c_i\le B .
+\end{aligned}
+\label{eq:ncs}
+\end{equation}
+\emph{Coverage} is a facility-location term over today's pool: every candidate $j$ should be close
+to some selected article, weighted by $\rho_j=f_jg_j$ so that fresh, on-topic stories matter
+more. The \emph{aboutness} $g_i=P(\text{about the company}\mid\mathrm{rel}_i)$ is a logistic
+regression fitted on training-period articles, with headline-level mentions as free supervision
+(mean 0.67 for headline-level vs.\ 0.24 for body-level articles). It gates the other terms, so an
+off-topic article earns no credit for being novel. (NCS-v1, our pre-specified version, used
+$\rho_j=f_j(0.5+0.5\,\mathrm{rel}^+_j)$ and an additive modular term
+$f_i(w_{\mathrm{nov}}\mathrm{nov}_i+w_{\mathrm{rel}}\mathrm{rel}^+_i)$; Section~\ref{sec:setup}
+explains the change.) An optional \emph{materiality prior} multiplies $g_i$ by
+$0.5+0.5\,|\hat s_i|$, where $\hat s_i$ is the distilled student's predicted sentiment (no LLM call
+at selection time). \emph{Historical novelty}
+$\mathrm{nov}_i=1-\max\big(\max_{h\in\mathcal{H}}\mathrm{sim}(i,h),\max_{j\prec i}\mathrm{sim}(i,j)\big)$
+measures how much an article adds relative to the stock's articles in the previous seven days
+$\mathcal{H}$ and to earlier articles in the same window ($j\prec i$), so a re-report of an earlier
+story is stale~\cite{tetlock2011stale}. \emph{Freshness} $f_i=0.5+0.5\cdot2^{-a_i/\tau}$ decays with
+the article's age $a_i$ at the open ($\tau=12$h). All similarities are cosines of
+all-MiniLM-L6-v2 sentence embeddings~\cite{reimers2019sbert}; $\mathrm{sim}^+=\max(\mathrm{sim},0)$.
+
+Facility location is monotone submodular and the second term is a non-negative modular function,
+so $F$ is monotone submodular (verified exhaustively on random pools in our unit tests).
+We optimize it with the cost-scaled greedy of Lin and Bilmes~\cite{lin2010budgeted}: repeatedly add
+the feasible item with the largest $\Delta F(i\,|\,S)/c_i$, then return the better of this set and
+the best feasible singleton, which guarantees $F(S)\ge(1-e^{-1/2})F(S^\star)$ under the knapsack
+constraint~\cite{khuller1999budgeted,lin2010budgeted}. On 20 random 7-article pools, the greedy
+reached on average more than 90\% of the exhaustive optimum (test \texttt{test\_greedy\_close\_to\_optimum}).
+Selection takes well under a millisecond per stock-day. Default weights
+$(w_{\mathrm{cov}},w_{\mathrm{nov}},w_{\mathrm{rel}})=(1,0.6,0.3)$ were fixed before any
+experiment. A more general form ranks items by $\Delta F(i\mid S)/c_i^{\,r}$: $r=1$ is the cost-scaled
+greedy above (and the default), $r=0$ ranks by raw gain. The guarantee holds for $r=1$; the
+validation-tuned setting NCS-val (Section~\ref{sec:setup}) chose $r=0$.
+
+\paragraph{Fact-level novelty (NCS-fact).} Semantic novelty cannot tell a re-report from an
+\emph{update}: ``guidance cut to 2\% from 10\%'' is textually close to ``growth of 10\% expected''.
+We therefore extract a cheap fact signature $\Phi_i$ from each unit with rules (no LLM call):
+normalized amounts and percentages (``6\%'', ``0.65/sh'', ``134.4b''), reporting periods
+(``q2'', ``fy2023'') and 14 typed actions (beat, miss, raise, cut, guidance, upgrade, downgrade,
+layoff, deal, legal, launch, buyback, up, down). Fact novelty replaces the similarity to an earlier
+report $j$ by that similarity discounted by how many of $i$'s facts $j$ already contained:
+\begin{equation}
+\mathrm{nov}^{\mathrm{fact}}_i = 1-\max_{j\in\mathcal{H}\cup\{j\prec i\}}
+\mathrm{sim}^+(i,j)\cdot\frac{|\Phi_i\cap\Phi_j|}{|\Phi_i|},
+\end{equation}
+with the ratio set to 1 when $\Phi_i=\emptyset$ (falling back to semantic novelty). A re-report keeps
+low novelty; a same-story update with new figures or actions becomes novel. Everything else in
+Eq.~\ref{eq:ncs} is unchanged. NCS-fact keeps the default NCS weights; NCS-tuned-fact is the best
+fact-level configuration on the validation half-year. Both are development variants reported in the
+ablation table; the overall validation choice, NCS-val, kept semantic novelty
+(Section~\ref{sec:results}).
+
+\paragraph{Company-linked facts.} Many figures in a unit belong to another company or to the market
+(in a sample of 20 numeric mentions, 12 did). The \emph{company} fact scope therefore keeps only facts
+from the headline and sentences that name the company, or continue such a sentence. Whether to use
+all facts or company-linked facts was decided on the validation half-year; company-linked facts won by
+a margin within noise and are used throughout (fact novelty, the fact check and the brief measures).
+
+MMR is the closest existing method; NCS differs in four ways that we ablate:
+(i) coverage of the whole pool instead of a pairwise penalty (\texttt{ncs-no\_cov});
+(ii) novelty with respect to \emph{previous days} (\texttt{ncs-no\_hist}, \texttt{ncs-no\_nov});
+(iii) freshness (\texttt{ncs-no\_fresh}); and (iv) gains divided by token cost
+(\texttt{ncs-card} uses raw gains, as cardinality-based selectors do).
+
+\subsection{Frozen-LLM event extraction}
+We use Qwen3-0.6B~\cite{qwen3} (4-bit GGUF, llama.cpp, CPU). Rather than generating free-form JSON,
+the prompt ends at fixed answer slots,
+\texttt{Event type:} and \texttt{Impact on <TICKER>:}, and we read the model's next-token
+distribution over the first tokens of the 11 event types and of
+\{positive, negative, neutral\}. One forward pass per slot gives calibrated soft labels, no parsing
+failures, and 2.5$\times$ less time than generating a short JSON answer (measured, Section~\ref{sec:results});
+the shared instruction prefix stays in
+the KV cache. Sentiment is $P(\text{positive})-P(\text{negative})$.
+
+Because extraction is \emph{per article}, its output can be cached and reused by every selector and
+budget: the LLM cost of the whole study is proportional to the number of articles, not to
+days$\times$methods$\times$budgets. Even so, scoring all 38{,}862 candidate (article, stock) pairs
+takes about 6 hours on our 2-vCPU machine (0.55\,s per article). We therefore distil the LLM:
+the teacher labels a stratified random sample of 5{,}993 articles (by stock and half-year,
+independent of returns). A ridge regression from the article's MiniLM embedding and entity
+relevance (the \emph{student}) is fitted on the 7{,}311 teacher-labelled articles dated before the
+test year and predicts the teacher's sentiment and event-type probabilities for all articles; no
+2023 text is used to fit it. We report the student's cross-validated fidelity to the teacher and repeat the key
+comparison with teacher labels on the scored sample (Section~\ref{sec:results}).
+
+\paragraph{Demo: live vs.\ precomputed.} In the demo, candidate loading and selection run live; the
+model rank shown is the precomputed prediction from the historical experiment (Ridge on cached
+labels), and live LLM outputs are displayed for inspection but are not fed back into it.
+
+For the demo and for extraction checks we also run \emph{set-level} extraction: the LLM reads
+the selected units as a numbered list and must return a JSON list of distinct events, each citing
+the article numbers that report it; citations are validated against the list.
+
+\subsection{From a selected set to a prediction}
+For each $(s,t)$ the selected set is summarized by (a) \textbf{LLM features}: mean and squashed sum
+of sentiment, shares of clearly positive/negative articles, and event-type-specific sentiment for
+earnings, guidance, analyst, legal, product and deal events; (b) \textbf{pooled embeddings}: the
+mean embedding of the set projected on 16 principal components fitted on training-period articles;
+(c) \textbf{meta}: whether there is news, $\log(1+|S|)$, and mean novelty. Stock-days without news
+get zeros. A ridge regression maps features to the cross-sectional rank of $r_{s,t}$. Its penalty
+is chosen on the validation period by mean daily Rank IC; the model is then refit on
+train+validation and evaluated once on the test year. Every selector uses exactly the same
+candidates, budget, LLM labels, features, model class and tuning procedure, so differences are due
+to selection alone.
