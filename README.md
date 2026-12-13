@@ -42,7 +42,7 @@ Choices made on the validation half-year only (`results/OPTIMIZED_RUN.md`): nove
 all facts, company-linked facts; semantic won), cost exponent (no length penalty won), and story-type Ridge
 features (rejected). The winner is reported as NCS-val.
 
-Full write-up: [`docs/report.pdf`](docs/report.pdf). All tables are generated from `results/*.csv` by
+Full write-up: [`docs/report.pdf`](docs/report.pdf) (LaTeX source: `docs/acm/main.tex`).All tables are generated from `results/*.csv` by
 `experiments/make_tables.py`.
 
 
@@ -60,9 +60,33 @@ bash scripts/download_models.sh            # Qwen3-0.6B GGUF (397 MB) + all-Mini
 `download_models.sh` tries HuggingFace first and falls back to mirrors (npm / PyPI) whose bytes are
 verified against the official HuggingFace SHA-256.
 
+### Windows
+
+Tested on Windows with Python 3.11. Install [Git for Windows](https://git-scm.com/download/win) (provides Git Bash),
+and Visual Studio Build Tools ("Desktop development with C++") + CMake so `llama-cpp-python` can compile.
+In **cmd**, from the folder where you want the project (use `-3.12` if that is your Python version):
+
+```bat
+git clone https://github.com/AlisaaaFuuu/newsselect-llm.git && cd newsselect-llm && py -3.11 -m venv .venv && call .venv\Scripts\activate && python -m pip install -r requirements.txt && python -m pytest -q && python demo\cli.py --sample
+```
+
+Then, in **Git Bash** opened in the `newsselect-llm` folder (downloads the model and starts the demo UI):
+
+```bash
+source .venv/Scripts/activate && bash scripts/download_models.sh --demo-only && python -m streamlit run demo/app.py
+```
+
+The `.sh` scripts and the commands in section 2 run in Git Bash; replace `python3` with `python`.
+
 ## 2. Reproduce the experiments
 
-Processed artifacts are committed under `data/processed/`, so you can jump straight to step 7.
+Processed artifacts are committed under `data/processed/`, so you can skip steps 1–6 and start at step 7.
+Step 12 additionally needs the earnings-date file from step 1; to get only that file (~4 MB) instead of the full raw download:
+
+```bash
+mkdir -p data/raw && curl -sSfL https://raw.githubusercontent.com/jiaren19/market-data/main/data/_fundamentals.csv -o data/raw/fundamentals.csv
+```
+
 To rebuild everything from raw data:
 
 ```bash
@@ -77,8 +101,8 @@ python scripts/run_selection.py            # 7a. every selector x budget x stock
 python experiments/tune_selector.py        # 7b. choose NCS config + fact scope on VALIDATION only   (~5 min)
 python scripts/classify_articles.py        # 7c. update / repeat / new-story labels (no returns)      (~2 min)
 python scripts/build_brief_inputs.py       # 7d. complete-sentence units for the brief tab           (~3 min)
-python scripts/run_selection.py            # 7c. rerun to add the frozen ncs_tuned                   (~1 min)
-python scripts/build_features.py --labels student && python scripts/build_features.py --labels teacher
+python scripts/run_selection.py            # 7e. rerun to add the frozen ncs_tuned                   (~1 min)
+python scripts/build_features.py --labels student && python scripts/build_features.py --labels teacher                          # 8. features
 python experiments/evaluate.py --labels teacher   # 9a. selection quality with direct LLM labels   (~2 min)
 python experiments/evaluate.py                    # 9b. + Ridge models (student labels)            (~10 min)
 python experiments/extraction_check.py --n 20     # 10. set-level extraction with citations        (~10 min)
@@ -94,7 +118,8 @@ python experiments/event_independent.py           # 17c. fact-free checks of the
 python experiments/brief_eval.py --selection      # 18. daily-brief selection measures, all test days (~20 s)
 python experiments/brief_eval.py --generate       # 19. cited briefs on 43 sampled days with the LLM   (~30 min)
 python experiments/make_figures.py && python experiments/make_tables.py   # figures + LaTeX tables
-cd docs && pdflatex report && bibtex report && pdflatex report && pdflatex report
+cp docs/tables/*.tex docs/acm/tables/                                       # final report uses the ACM version
+cd docs/acm && pdflatex main && bibtex main && pdflatex main && pdflatex main   # -> docs/acm/main.pdf (= docs/report.pdf)
 ```
 
 All settings (splits, budgets, feature sets, bootstrap) are in `experiments/config.yaml`.
@@ -191,7 +216,9 @@ columns get the same budget. Good examples at 256 tokens: **LLY / 2023-04-28** a
 ## 4. Tests
 
 ```bash
-pytest -q                                  # unit + integration + demo smoke tests
+pytest -q                                  # unit + integration + demo smoke tests (115 passed, 3 skipped)
+RUN_LLM_TESTS=1 pytest -q                  # also run the 3 live-LLM tests (needs scripts/download_models.sh)
+cd prototype && pip install -e . && pytest -q   # tests of the early pilot prototype (separate package)
 ```
 
 Covers: no-look-ahead session alignment, ticker validation, budget feasibility of every selector,
@@ -207,6 +234,10 @@ guarantee, Rank IC / bootstrap / long-short statistics, citation validation, and
 | LLM is very slow | do not run two CPU-heavy jobs at once; on 2 vCPUs llama.cpp drops from 0.5 s to >6 s per article under contention. |
 | `Processed data missing` | run steps 1–4 of section 2, or pull the committed `data/processed/` files. |
 | HuggingFace blocked | the download script falls back to verified mirrors automatically. |
+| `FileNotFoundError: data/raw/fundamentals.csv` (step 12) | download the earnings-date file with the `curl` line at the top of section 2. |
+| Windows: `python3` or `source` not found | use `py -3.11 -m venv .venv`, then `.venv\Scripts\activate` (cmd) or `source .venv/Scripts/activate` (Git Bash); run Python as `python`. |
+| Windows: `bash scripts/*.sh` fails in cmd | run the `.sh` scripts in Git Bash (installed with Git for Windows). |
+| Windows: `pip install llama-cpp-python` fails | install Visual Studio Build Tools ("Desktop development with C++") and CMake, then retry. |
 
 ## 6. Limitations (short)
 
